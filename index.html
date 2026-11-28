@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="es" data-mode="exp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="author" content="dmmartin">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dmmartin-asr.github.io/">
+<meta property="og:title" content="dmmartin // sys">
+<meta property="og:description" content="Portfolio de dmmartin, estudiante de 2.º de ASIR: sistemas, redes, automatización y seguridad.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050505'/%3E%3Cpath d='M16 2.5l11.7 6.75v13.5L16 29.5 4.3 22.75V9.25z' fill='none' stroke='%23FF1E42' stroke-width='2.5'/%3E%3Ctext x='16' y='19.5' font-family='monospace' font-weight='700' font-size='8.5' fill='%23ffffff' text-anchor='middle'%3EDMM%3C/text%3E%3C/svg%3E">
+<title>dmmartin // sys</title>
+<meta name="description" content="Portfolio de dmmartin, estudiante de 2.º de ASIR: sistemas, redes, automatización y seguridad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: consola HUD de un solo mundo oscuro. Barra fija con el interruptor de modo,
+   hero en dos columnas (identidad | reproductor), y paneles de sección con esquinas recortadas. */
+:root{
+  --void:#050505; --bg:#0D1117; --panel:#161B22; --panel-2:#1B222B;
+  --line:#262D37; --line-2:#3A4350;
+  --text:#E6EDF3; --soft:#C9D1D9; --muted:#8B949E; --dim:#5C6670;
+  --neon:#FF1E42; --blood:#D90429; --neon-a:rgba(255,30,66,.12);
+  --ok:#3FB950; --warn:#E3B341;
+  --f-mono:"JetBrains Mono","Fira Code",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--void);scroll-behavior:smooth}
+body{background:var(--void);color:var(--text);font:16px/1.6 var(--f-sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--neon);color:#050505}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+
+/* ---------- fondo ---------- */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.veil{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 90% 70% at 50% 35%,rgba(5,5,5,0) 0%,rgba(5,5,5,.55) 70%,rgba(5,5,5,.92) 100%)}
+.top,main,footer{position:relative;z-index:1}
+
+.wrap{max-width:1200px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---------- utilidades HUD: esquinas recortadas con borde ---------- */
+.cut{--c:12px;--bd:var(--line);--fill:var(--panel);position:relative;isolation:isolate;background:var(--bd);
+  clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+.cut::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--fill);
+  clip-path:polygon(calc(var(--c) - .6px) 0,100% 0,100% calc(100% - var(--c) + .6px),calc(100% - var(--c) + .6px) 100%,0 100%,0 calc(var(--c) - .6px))}
+.ticks::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:
+    linear-gradient(var(--neon),var(--neon)) right 0 top 0/16px 2px no-repeat,
+    linear-gradient(var(--neon),var(--neon)) right 0 top 0/2px 16px no-repeat,
+    linear-gradient(var(--neon),var(--neon)) left 0 bottom 0/16px 2px no-repeat,
+    linear-gradient(var(--neon),var(--neon)) left 0 bottom 0/2px 16px no-repeat}
+.mono{font-family:var(--f-mono)}
+
+/* ---------- barra superior ---------- */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:#050505}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(5,5,5,.82);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px 24px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);flex:none}
+.badge{font:700 13px/1 var(--f-mono);letter-spacing:.04em;color:#050505;background:var(--neon);padding:6px 8px;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.brand-t{font:600 15px/1 var(--f-mono);letter-spacing:.02em}
+.brand-t i{font-style:normal;color:var(--neon)}
+.nav{display:flex;gap:2px;flex-wrap:nowrap}
+.nav a{position:relative;font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+  color:var(--muted);padding:9px 10px;white-space:nowrap;transition:color .2s}
+.nav a:hover{color:var(--text)}
+.nav a.on{color:var(--text)}
+.nav a.on::before{content:"›";position:absolute;left:0;color:var(--neon)}
+
+.mode{margin-left:auto;display:flex;align-items:center;gap:12px;filter:drop-shadow(0 0 12px rgba(255,30,66,.35))}
+.mode-cap{font:500 10px/1.3 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:right}
+.switch{--c:10px;--bd:var(--neon);--fill:#0A0D12;display:grid;grid-template-columns:1fr 1fr;padding:4px;border:0;cursor:pointer;
+  font:inherit;color:var(--muted);text-align:left}
+.switch:focus-visible{outline:none;--bd:#FFFFFF}
+.switch .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);z-index:0;
+  background:linear-gradient(135deg,var(--blood),var(--neon));
+  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+  transition:transform .38s cubic-bezier(.7,0,.2,1)}
+[data-mode="tec"] .switch .thumb{transform:translateX(100%)}
+.opt{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;padding:7px 14px;transition:color .25s}
+.opt b{font:700 13px/1.15 var(--f-display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.opt small{font:500 10.5px/1.2 var(--f-mono);letter-spacing:.05em;white-space:nowrap}
+[data-mode="exp"] .opt[data-opt="exp"],[data-mode="tec"] .opt[data-opt="tec"]{color:#FFFFFF}
+
+/* ---------- hero ---------- */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;padding-block:56px 32px}
+.hero-id{display:flex;flex-direction:column;gap:18px;min-width:0}
+.prompt{font:500 13px/1.4 var(--f-mono);color:var(--muted);margin:0}
+.prompt .u{color:var(--neon)}
+.caret{display:inline-block;width:.6em;height:1.1em;margin-left:4px;vertical-align:-.18em;background:var(--neon);animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.eyebrow{font:500 11.5px/1.4 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}
+.eyebrow b{color:var(--neon);font-weight:700}
+h1{margin:0;font:700 clamp(48px,7.4vw,92px)/.92 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+h1 .sys{display:block;margin-top:10px;font:500 .34em/1 var(--f-mono);letter-spacing:.06em;color:var(--neon);text-shadow:0 0 18px rgba(255,30,66,.55)}
+.tagline{margin:0;font:500 12.5px/1.6 var(--f-mono);letter-spacing:.16em;color:var(--text)}
+.tagline i{font-style:normal;color:var(--neon)}
+.intro{margin:0;max-width:52ch;color:var(--soft);font-size:17px}
+.readout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:4px 0 0;padding:14px 0 0;border-top:1px dashed var(--line-2);font:13px/1.45 var(--f-mono)}
+.readout dt{color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-size:11px;padding-top:2px}
+.readout dd{margin:0;color:var(--text);min-width:0}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.btn{--c:9px;--bd:var(--line-2);--fill:rgba(22,27,34,.9);display:inline-flex;align-items:center;gap:10px;padding:12px 18px;
+  font:600 13px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--text);cursor:pointer;border:0;transition:color .2s}
+.btn:hover{--bd:var(--neon)}
+.btn:focus-visible{outline:none;--bd:#FFFFFF}
+.btn.primary{--bd:var(--neon);--fill:var(--neon);color:#050505}
+.btn.primary:hover{--fill:#FF4562}
+
+/* ---------- reproductor ---------- */
+.player{--c:18px;--bd:var(--line-2);--fill:rgba(10,13,18,.94);padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.player-head{display:flex;justify-content:space-between;align-items:center;gap:12px;font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:2px 4px 0}
+.player-head b{color:var(--neon);font-weight:700}
+.stage{position:relative;aspect-ratio:16/9;max-width:100%;width:100%;background:#07090D;cursor:pointer;overflow:hidden;outline:none}
+.stage:focus-visible{box-shadow:inset 0 0 0 2px #FFFFFF}
+.stage svg{display:block;width:100%;height:100%}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+.bigplay{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;display:grid;place-items:center;
+  background:rgba(255,30,66,.14);border:1.5px solid var(--neon);transform:rotate(45deg);transition:background .2s,transform .2s;
+  box-shadow:0 0 28px rgba(255,30,66,.35)}
+.bigplay svg{width:28px;height:28px;transform:rotate(-45deg) translateX(2px)}
+.stage:hover .bigplay{background:rgba(255,30,66,.3)}
+.subs{margin:0;min-height:4.4em;display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#0D1117;border-left:2px solid var(--neon);
+  font:14px/1.5 var(--f-sans);color:var(--text)}
+.subs-tag{flex:none;font:700 10.5px/1 var(--f-mono);letter-spacing:.1em;color:#050505;background:var(--neon);padding:4px 6px;margin-top:2px}
+.subs-text{min-width:0}
+.ctrls{display:flex;align-items:center;gap:12px}
+.ctl{--c:7px;--bd:var(--neon);--fill:#0D1117;flex:none;width:40px;height:40px;border:0;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--text)}
+.ctl:hover{--fill:rgba(255,30,66,.18)}
+.ctl:focus-visible{outline:none;--bd:#FFFFFF}
+.ctl svg{width:16px;height:16px}
+.track{position:relative;flex:1;min-width:0;height:28px;cursor:pointer;touch-action:none;outline:none}
+.track:focus-visible .rail{box-shadow:0 0 0 2px #FFFFFF}
+.rail{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:#232A33}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--blood),var(--neon));box-shadow:0 0 10px rgba(255,30,66,.6)}
+.mk{position:absolute;top:50%;width:3px;height:12px;margin:-6px 0 0 -1.5px;background:#0A0D12}
+.knob{position:absolute;top:50%;left:0;width:12px;height:12px;margin:-6px 0 0 -6px;background:var(--neon);transform:rotate(45deg);box-shadow:0 0 12px rgba(255,30,66,.8)}
+.time{flex:none;font:500 12px/1 var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.time b{color:var(--text);font-weight:500}
+.scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scn{--c:8px;--bd:var(--line);--fill:#0D1117;border:0;padding:10px 12px 12px;text-align:left;cursor:pointer;color:var(--muted);font:inherit;display:flex;flex-direction:column;gap:4px;min-width:0}
+.scn:hover{--bd:var(--line-2);color:var(--text)}
+.scn:focus-visible{outline:none;--bd:#FFFFFF}
+.scn.on{--bd:var(--neon);color:var(--text)}
+.scn-n{font:500 10.5px/1 var(--f-mono);letter-spacing:.12em;color:var(--dim)}
+.scn.on .scn-n{color:var(--neon)}
+.scn-t{font:600 14px/1.2 var(--f-display);letter-spacing:.02em;overflow-wrap:anywhere}
+.scn-p{position:absolute;left:1px;bottom:1px;height:2px;width:0;background:var(--neon)}
+
+/* textos del SVG */
+.stage text{font-family:var(--f-mono)}
+.hud-t{font-size:10px;letter-spacing:.14em;fill:#8B949E}
+.term{font-size:11px;fill:#C9D1D9}
+.term .pr{fill:#FF1E42}
+.term-out{font-size:11px;fill:#E6EDF3}
+.t-red{fill:#FF1E42;font-weight:700}
+.chip rect{fill:rgba(255,30,66,.08);stroke:#FF1E42;stroke-width:1}
+.chip text{font-size:11px;fill:#E6EDF3}
+.nd circle{fill:#0D1117;stroke:#FF1E42;stroke-width:1.5}
+.nd text{font-size:10px;fill:#8B949E}
+.edge{stroke:#3A4350;stroke-width:1.2;fill:none}
+.pl rect{fill:#0D1117;stroke:#2A313C;stroke-width:1;transition:fill .4s,stroke .4s}
+.pl text{transition:fill .4s}
+.pl .pt{font-family:"Chakra Petch",var(--f-display);font-weight:700;font-size:15px;letter-spacing:.08em;fill:#5C6670}
+.pl .ps{font-size:9.5px;letter-spacing:.06em;fill:#5C6670}
+.pl.on rect{fill:rgba(255,30,66,.12);stroke:#FF1E42}
+.pl.on .pt{fill:#FFFFFF}
+.pl.on .ps{fill:#E6EDF3}
+.res{font-size:11px;fill:#C9D1D9}
+.res .ok{fill:#3FB950;font-weight:700}
+.res .wn{fill:#E3B341;font-weight:700}
+.disp{font-family:"Chakra Petch",var(--f-display)!important;font-weight:700}
+
+/* ---------- secciones ---------- */
+.sec{padding-block:22px}
+section[id]{scroll-margin-top:120px}
+.panel{--c:20px;--fill:rgba(22,27,34,.88);padding:28px clamp(18px,4vw,44px) 32px;display:flex;flex-direction:column;gap:16px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.path{font:500 13px/1 var(--f-mono);color:var(--neon);letter-spacing:.02em}
+.status{display:inline-flex;align-items:center;gap:8px;font:500 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line-2);padding:6px 9px}
+.status.dev::before{content:"";width:7px;height:7px;background:var(--warn);border-radius:50%;animation:blink 1.6s steps(1) infinite}
+h2{margin:0;font:600 clamp(28px,4vw,42px)/1.08 var(--f-display);letter-spacing:.01em;text-wrap:balance}
+.lead{margin:0;max-width:64ch;color:var(--soft);font-size:17px}
+.contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.ci{border:1px solid var(--line);background:rgba(13,17,23,.7);padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ci-k{font:500 10.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.ci-v{font:500 14px/1.4 var(--f-mono);color:var(--text);overflow-wrap:anywhere}
+.ci-v.pending{color:var(--warn)}
+.ci-v a{text-decoration:none;border-bottom:1px solid var(--neon)}
+.ci-v a:hover{color:var(--neon)}
+
+/* ---------- accesibilidad ---------- */
+.skip{position:absolute;left:-9999px;top:0;z-index:60;background:var(--neon);color:#050505;font:700 13px/1 var(--f-mono);padding:12px 14px;text-decoration:none}
+.skip:focus{left:max(16px,env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px))}
+h3{margin:0;font:600 20px/1.2 var(--f-display);letter-spacing:.02em;text-wrap:balance}
+.fine{margin:0;font:12px/1.55 var(--f-mono);color:var(--muted);max-width:86ch}
+.btn.sm{padding:9px 12px;font-size:11.5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- propósito ---------- */
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:6px}
+.pillar{--c:14px;--bd:var(--line-2);--fill:#0D1117;padding:22px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pillar:hover{--bd:var(--neon)}
+.pi-ic{width:34px;height:34px;color:var(--neon);filter:drop-shadow(0 0 6px rgba(255,30,66,.5))}
+.pillar h3{text-transform:uppercase;letter-spacing:.08em}
+.pillar p{margin:0;color:var(--soft);font-size:15px}
+.pillar .pi-ex{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px dashed var(--line-2)}
+.pi-k{font:500 10.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.pi-ex code{font:500 12.5px/1.5 var(--f-mono);color:var(--text);overflow-wrap:anywhere}
+.sub-h{margin-top:12px;font:500 12px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.method{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line)}
+.method li{position:relative;display:flex;flex-direction:column;gap:4px;padding:14px 18px;border-right:1px solid var(--line);background:rgba(13,17,23,.6);min-width:0}
+.method li:last-child{border-right:0}
+.method li:not(:last-child)::after{content:"";position:absolute;right:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--panel);
+  border-top:1px solid var(--neon);border-right:1px solid var(--neon);transform:rotate(45deg);z-index:1}
+.m-n{font:700 11px/1 var(--f-mono);color:var(--neon)}
+.method b{font:600 15px/1.2 var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.method li>span:last-child{font-size:13.5px;line-height:1.45;color:var(--soft)}
+
+/* ---------- mapa ASIR ---------- */
+.asir-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:6px}
+.lane{display:grid;grid-template-rows:auto auto 26px auto;min-width:0}
+.lane-k{font:500 10.5px/1.3 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding-bottom:10px}
+.lane-l{justify-self:center;width:2px;background:repeating-linear-gradient(to bottom,var(--line-2) 0 4px,transparent 4px 8px)}
+.lane.hot .lane-l{background:var(--neon);box-shadow:0 0 8px rgba(255,30,66,.7)}
+.lane.hot .lane-k{color:var(--neon)}
+.mod{--c:9px;--bd:var(--line-2);--fill:#0D1117;border:0;padding:12px;min-height:116px;text-align:left;cursor:pointer;font:inherit;color:var(--text);
+  display:flex;flex-direction:column;gap:8px;min-width:0}
+.mod:hover{--bd:var(--muted)}
+.mod:focus-visible{outline:none;--bd:#FFFFFF}
+.mod.rel{--bd:rgba(255,30,66,.55)}
+.mod.on{--bd:var(--neon);--fill:#1F0E13}
+.mod-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.mod-c{font:700 15px/1 var(--f-mono);color:var(--neon);letter-spacing:.02em}
+.mod-y{font:500 10.5px/1 var(--f-mono);color:var(--dim)}
+.mod-n{font-size:13px;line-height:1.35;color:var(--soft);overflow-wrap:anywhere}
+.asir-detail{--c:14px;--bd:var(--neon);--fill:#0D1117;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px 32px}
+.ad-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ad-k{font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--neon)}
+.ad-main p{margin:0;color:var(--soft)}
+.ad-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ad-lbl{display:block;margin-bottom:6px;font:500 10.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.ad-rel{display:flex;flex-wrap:wrap;gap:6px}
+.ad-rel button{font:600 11.5px/1 var(--f-mono);color:var(--text);background:transparent;border:1px solid var(--neon);padding:7px 9px;cursor:pointer}
+.ad-rel button:hover{background:var(--neon-a)}
+.ad-proj{font:500 13px/1.4 var(--f-mono);color:var(--soft)}
+.ad-proj a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--neon)}
+.ad-proj a:hover{color:var(--neon)}
+
+/* ---------- proyectos ---------- */
+.proj{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.proj-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.proj-n{font:700 20px/1.2 var(--f-mono);color:var(--text);text-decoration:none}
+.proj-n:hover{color:var(--neon)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font:500 11px/1 var(--f-mono);letter-spacing:.06em;color:var(--soft);border:1px solid var(--line-2);padding:5px 7px}
+.proj-d{margin:0;color:var(--soft);max-width:74ch}
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.checks li{display:flex;flex-direction:column;gap:2px;padding:6px 12px;border-left:2px solid var(--neon);background:rgba(13,17,23,.6);min-width:0}
+.checks b{font:600 12px/1.3 var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+.checks span{font-size:13.5px;line-height:1.4;color:var(--soft)}
+.demo{--c:14px;--bd:var(--line-2);--fill:#0A0D12;padding-bottom:14px;display:flex;flex-direction:column}
+.demo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px 14px;background:#161B22;border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#3A4350}
+.dots i:first-child{background:var(--neon)}
+.demo-t{flex:1;min-width:0;font:500 12px/1.3 var(--f-mono);color:var(--muted)}
+.console{margin:0;padding:14px 16px;min-height:320px;max-height:360px;overflow:auto;font:12.5px/1.65 var(--f-mono);color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
+.console .p{color:var(--neon)}
+.c-cmd{color:var(--text)}
+.c-info{color:var(--muted)}
+.c-ok{color:var(--ok)}
+.c-warn{color:var(--warn)}
+.c-crit{color:var(--neon);font-weight:700}
+.c-end{color:var(--text)}
+.c-cur{display:inline-block;width:.6em;height:1.05em;vertical-align:-.15em;background:var(--neon);animation:blink 1s steps(1) infinite}
+.tabs{display:flex;padding:0 14px;border-block:1px solid var(--line);overflow-x:auto}
+.tab{flex:none;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:13px 14px 11px;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-bottom-color:var(--neon)}
+.rep-wrap{padding:16px 14px 6px;min-width:0}
+.demo-note{padding:8px 14px 0}
+.json-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.json{margin:0;max-height:380px;overflow:auto;padding:12px 14px;background:#0D1117;border:1px solid var(--line);font:12px/1.55 var(--f-mono);color:var(--soft)}
+.json .k{color:#79C0FF}.json .s{color:#A5D6FF}.json .n{color:var(--neon)}
+
+/* informe "impreso" con sello [DMM] */
+.report{position:relative;display:flex;flex-direction:column;gap:16px;padding:22px 24px;background:#ECEFF3;color:#0D1117;font-size:14px;
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.rep-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:14px;border-bottom:2px solid #0D1117}
+.rep-k{font:700 10.5px/1 var(--f-mono);letter-spacing:.18em;color:#D90429}
+.rep-h h4{margin:8px 0 4px;font:700 24px/1.1 var(--f-display)}
+.rep-meta{font:11.5px/1.5 var(--f-mono);color:#4B5563}
+.stamp{flex:none;padding:7px 14px 6px;border:3px double #D90429;color:#D90429;text-align:center;font:700 24px/1 var(--f-display);letter-spacing:.04em;transform:rotate(-6deg);opacity:.92}
+.stamp small{display:block;margin-top:4px;font:700 9px/1.2 var(--f-mono);letter-spacing:.26em}
+.rep-sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center}
+.score{font:700 46px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.score small{font-size:16px;color:#4B5563}
+.risk{display:block;margin-top:4px;font:700 11px/1.3 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#B45309}
+.counts{display:flex;flex-wrap:wrap;gap:8px}
+.cnt{font:600 12px/1 var(--f-mono);padding:6px 8px;border:1.5px solid currentColor;font-variant-numeric:tabular-nums}
+.cnt.ok{color:#15803D}.cnt.warn{color:#B45309}.cnt.crit{color:#D90429}
+.sevbar{display:flex;height:8px;margin-top:10px;background:#CBD2DA}
+.sevbar i{display:block;height:100%}
+.sevbar .ok{background:#15803D}.sevbar .warn{background:#B45309}.sevbar .crit{background:#D90429}
+.findings{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.fd{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid #CBD2DA}
+.sev{align-self:start;padding:5px 0;text-align:center;color:#FFFFFF;font:700 10.5px/1 var(--f-mono);letter-spacing:.08em}
+.sev.ok{background:#15803D}.sev.warn{background:#B45309}.sev.crit{background:#D90429}
+.fd-t{font-weight:600;line-height:1.45}
+.fd-id{margin-right:6px;font:500 11px var(--f-mono);color:#4B5563}
+.fd-fix{display:block;margin-top:4px;font:12px/1.5 var(--f-mono);color:#374151;overflow-wrap:anywhere}
+.fd-fix b{color:#D90429}
+.rep-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:10px;border-top:2px solid #0D1117;font:11px/1.4 var(--f-mono);color:#4B5563}
+.proj-next{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px dashed var(--line-2);background:rgba(13,17,23,.5)}
+.proj-next p{margin:0;color:var(--muted)}
+
+/* ---------- contacto ---------- */
+.ci-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+
+@media (max-width:860px){
+  .pillars{grid-template-columns:minmax(0,1fr)}
+  .checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .asir-map{grid-template-columns:minmax(0,1fr);gap:14px}
+  .lane{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);grid-template-rows:auto auto}
+  .lane-k{grid-column:1/-1;padding-bottom:6px}
+  .lane-l{width:auto;height:2px;align-self:center;justify-self:stretch;background:repeating-linear-gradient(to right,var(--line-2) 0 4px,transparent 4px 8px)}
+  .mod{min-height:0}
+  .asir-detail{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .method{grid-template-columns:minmax(0,1fr)}
+  .method li{border-right:0;border-bottom:1px solid var(--line)}
+  .method li:last-child{border-bottom:0}
+  .method li:not(:last-child)::after{right:auto;left:24px;top:auto;bottom:-6px;margin-top:0;transform:rotate(135deg)}
+  .checks{grid-template-columns:minmax(0,1fr)}
+  .contact{grid-template-columns:minmax(0,1fr)}
+  .report{padding:18px 16px}
+  .rep-sum{grid-template-columns:minmax(0,1fr)}
+  .fd{grid-template-columns:54px minmax(0,1fr);gap:10px}
+  .console{min-height:280px;font-size:11.5px;padding:12px}
+  .rep-wrap{padding-inline:10px}
+}
+@media (prefers-reduced-motion:reduce){ .c-cur{animation:none} }
+
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:28px 40px;font:12px/1.5 var(--f-mono);color:var(--muted)}
+footer b{color:var(--neon)}
+
+/* ---------- aviso de modo ---------- */
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;transform:translate(-50%,12px);opacity:0;pointer-events:none;
+  font:500 12.5px/1.3 var(--f-mono);color:var(--text);background:#0D1117;border:1px solid var(--neon);padding:10px 14px;max-width:calc(100% - 32px);
+  box-shadow:0 0 24px rgba(255,30,66,.3);transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast b{color:var(--neon)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1060px){
+  .mode-cap{display:none}
+}
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:36px 24px}
+}
+@media (max-width:820px){
+  .top .wrap{gap:6px 12px;padding-block:8px 4px}
+  .nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none;margin-inline:-6px}
+  .nav::-webkit-scrollbar{display:none}
+  .opt .w{display:none}
+  .opt{padding:6px 10px}
+  .opt b{font-size:12px}
+  .opt small{font-size:9.5px}
+  section[id]{scroll-margin-top:130px}
+}
+@media (max-width:640px){
+  .scn{padding:8px 9px 10px}
+  .scn-t{font-size:12.5px}
+  .scn .tm,.ph-r{display:none}
+  .subs{font-size:13.5px;min-height:5.6em}
+  .intro,.lead{font-size:16px}
+}
+@media (max-width:420px){
+  .brand-t{display:none}
+  .player{padding:8px}
+  .time{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .caret,.status.dev::before{animation:none}
+  .switch .thumb,.toast{transition:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<a class="skip" href="#inicio">Saltar al contenido</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="dmmartin, ir al inicio">
+      <span class="badge">[DMM]</span>
+      <span class="brand-t">dmmartin <i>//</i> sys</span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#inicio" data-exp="Inicio" data-tec="Inicio">Inicio</a>
+      <a href="#proposito" data-exp="Propósito" data-tec="Propósito">Propósito</a>
+      <a href="#mapa-asir" data-exp="Mapa ASIR" data-tec="Mapa ASIR">Mapa ASIR</a>
+      <a href="#proyectos" data-exp="Proyectos" data-tec="Proyectos">Proyectos</a>
+      <a href="#contacto" data-exp="Contacto" data-tec="Contacto">Contacto</a>
+    </nav>
+    <div class="mode">
+      <span class="mode-cap">Modo de<br>lectura</span>
+      <button class="switch cut" id="modeSwitch" type="button" role="switch" aria-checked="false"
+        aria-label="Modo de lectura: activado = Modo Técnico (IT / Empresas), desactivado = Modo Explicativo (Para todos)">
+        <span class="thumb" aria-hidden="true"></span>
+        <span class="opt" data-opt="exp"><b><span class="w">Modo </span>Explicativo</b><small>Para todos</small></span>
+        <span class="opt" data-opt="tec"><b><span class="w">Modo </span>Técnico</b><small>IT / Empresas</small></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== INICIO / HERO ===================== -->
+  <section class="hero" id="inicio" aria-labelledby="h-inicio">
+    <div class="wrap">
+      <div class="hero-id">
+        <p class="prompt"><span class="u">root@dmm</span>:~$ ./init --profile<span class="caret" aria-hidden="true"></span></p>
+        <p class="eyebrow"><b>[DMM]</b> · <span data-exp="Portfolio de estudiante · 2.º ASIR" data-tec="Portfolio técnico · 2.º ASIR">Portfolio de estudiante · 2.º ASIR</span></p>
+        <h1 id="h-inicio">dmmartin<span class="sys">// sys</span></h1>
+        <p class="tagline">SISTEMAS <i>·</i> REDES <i>·</i> AUTOMATIZACIÓN <i>·</i> SEGURIDAD</p>
+        <p class="intro"
+          data-exp="Estudio Administración de Sistemas Informáticos en Red. Aquí te cuento, sin tecnicismos, cómo se protegen los ordenadores y las redes de una empresa y cómo consigo que hagan solos el trabajo repetitivo."
+          data-tec="Estudiante de 2.º de ASIR centrado en administración de sistemas Linux, servicios de red y seguridad defensiva. Automatizo auditorías y tareas de mantenimiento con Bash y Python, con resultados reproducibles y documentados.">Estudio Administración de Sistemas Informáticos en Red. Aquí te cuento, sin tecnicismos, cómo se protegen los ordenadores y las redes de una empresa y cómo consigo que hagan solos el trabajo repetitivo.</p>
+        <dl class="readout">
+          <dt data-exp="Estudio" data-tec="Formación">Estudio</dt>
+          <dd data-exp="2.º curso de ASIR" data-tec="CFGS ASIR · 2.º curso">2.º curso de ASIR</dd>
+          <dt data-exp="Me centro en" data-tec="Foco">Me centro en</dt>
+          <dd data-exp="Proteger sistemas y automatizar tareas" data-tec="Hardening · scripting · seguridad defensiva">Proteger sistemas y automatizar tareas</dd>
+          <dt data-exp="Proyecto" data-tec="Repo activo">Proyecto</dt>
+          <dd>sentinel-audit</dd>
+        </dl>
+        <div class="ctas">
+          <a class="btn cut primary" href="#proyectos" data-exp="Ver proyectos" data-tec="./explore --projects">Ver proyectos</a>
+          <a class="btn cut" href="https://github.com/dmmartin-asr" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+
+      <!-- ===== Reproductor de vídeo introductorio ===== -->
+      <div class="player cut ticks" id="player">
+        <div class="player-head">
+          <span><b>▮</b> <span data-exp="Vídeo introductorio" data-tec="intro.svg · animación en tiempo real">Vídeo introductorio</span></span>
+          <span class="ph-r">3 escenas · 0:36</span>
+        </div>
+
+        <div class="stage" id="stage" role="button" tabindex="0" aria-label="Reproducir vídeo introductorio" aria-describedby="subsText">
+          <svg id="film" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="fGrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#161B22" stroke-width="1"/></pattern>
+              <filter id="fGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <radialGradient id="fVig" cx="50%" cy="48%" r="72%"><stop offset="55%" stop-color="#050505" stop-opacity="0"/><stop offset="100%" stop-color="#050505" stop-opacity=".9"/></radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#07090D"/>
+            <rect width="640" height="360" fill="url(#fGrid)"/>
+
+            <!-- ESCENA 1 · quién es -->
+            <g id="s1">
+              <circle id="s1ring" cx="160" cy="186" r="86" fill="none" stroke="#FF1E42" stroke-width="1" stroke-dasharray="3 9" opacity="0"/>
+              <polygon id="s1hex" points="160,124 213.7,155 213.7,217 160,248 106.3,217 106.3,155" fill="rgba(255,30,66,.06)" stroke="#FF1E42" stroke-width="2.5" stroke-dasharray="372" stroke-dashoffset="372" filter="url(#fGlow)"/>
+              <text id="s1dmm" x="160" y="198" text-anchor="middle" class="disp" font-size="32" fill="#FFFFFF" opacity="0">DMM</text>
+              <text id="s1name" x="160" y="298" text-anchor="middle" font-size="13" fill="#E6EDF3" opacity="0">dmmartin</text>
+              <text id="s1sub" x="160" y="316" text-anchor="middle" font-size="9.5" letter-spacing="1.4" fill="#8B949E" opacity="0">ESTUDIANTE · 2.º ASIR</text>
+
+              <g id="s1term" opacity="0">
+                <rect x="290" y="72" width="318" height="232" fill="#0D1117" stroke="#2A313C"/>
+                <rect x="290" y="72" width="318" height="22" fill="#161B22"/>
+                <circle cx="303" cy="83" r="3.5" fill="#FF1E42"/><circle cx="315" cy="83" r="3.5" fill="#3A4350"/><circle cx="327" cy="83" r="3.5" fill="#3A4350"/>
+                <text x="342" y="87" font-size="9.5" fill="#8B949E" letter-spacing=".6">tty1 — root@dmm</text>
+              </g>
+              <text class="term" id="s1l1" x="304" y="116" opacity="0"><tspan class="pr">root@dmm:~$</tspan><tspan class="cmd" dx="6.6"></tspan></text>
+              <text class="term-out t-red" id="s1l2" x="304" y="137" opacity="0">dmmartin</text>
+              <text class="term" id="s1l3" x="304" y="160" opacity="0"><tspan class="pr">root@dmm:~$</tspan><tspan class="cmd" dx="6.6"></tspan></text>
+              <text class="term-out" id="s1l4" x="304" y="181" opacity="0">2.º ASIR · Sistemas Informáticos en Red</text>
+              <text class="term" id="s1l5" x="304" y="204" opacity="0"><tspan class="pr">root@dmm:~$</tspan><tspan class="cmd" dx="6.6"></tspan></text>
+              <g class="chip" id="s1c0" opacity="0"><rect x="304" y="214" width="73" height="20"/><text x="340.5" y="228" text-anchor="middle">sistemas/</text></g>
+              <g class="chip" id="s1c1" opacity="0"><rect x="385" y="214" width="54" height="20"/><text x="412" y="228" text-anchor="middle">redes/</text></g>
+              <g class="chip" id="s1c2" opacity="0"><rect x="447" y="214" width="47" height="20"/><text x="470.5" y="228" text-anchor="middle">bbdd/</text></g>
+              <g class="chip" id="s1c3" opacity="0"><rect x="502" y="214" width="80" height="20"/><text x="542" y="228" text-anchor="middle">seguridad/</text></g>
+              <text class="term" id="s1l6" x="304" y="262" opacity="0"><tspan class="pr">root@dmm:~$</tspan><tspan class="cmd" dx="6.6"></tspan></text>
+              <rect id="s1cur" x="304" y="252" width="7" height="13" fill="#FF1E42" opacity="0"/>
+            </g>
+
+            <!-- ESCENA 2 · propósito -->
+            <g id="s2" display="none">
+              <path id="s2shield" d="M320 50 L436 88 V150 C436 202 384 236 320 254 C256 236 204 202 204 150 V88 Z" fill="rgba(255,30,66,.04)" stroke="#FF1E42" stroke-width="1.5" stroke-dasharray="4 5" opacity="0"/>
+              <text id="s2depth" x="320" y="44" text-anchor="middle" font-size="9.5" letter-spacing="1.6" fill="#FF1E42" opacity="0">DEFENSA EN PROFUNDIDAD</text>
+              <g id="s2edges"></g>
+              <g id="s2pk"></g>
+              <circle id="s2threat" r="5" fill="#FF1E42" filter="url(#fGlow)" opacity="0"/>
+              <circle id="s2burst" cx="130" cy="150" r="0" fill="none" stroke="#FF1E42" stroke-width="2" opacity="0"/>
+              <text id="s2deny" x="130" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#FF1E42" letter-spacing="1.2" opacity="0">DENY</text>
+              <g id="s2nodes"></g>
+              <circle id="s2scan" cx="540" cy="190" r="10" fill="none" stroke="#FF1E42" stroke-width="1.2" opacity="0"/>
+              <text id="s2cron" x="604" y="246" text-anchor="end" font-size="9.5" fill="#E6EDF3" opacity="0"><tspan fill="#FF1E42">cron</tspan> */5 * * * * audit.sh</text>
+              <g class="pl" id="s2p0" opacity="0"><rect x="40" y="266" width="180" height="52"/><text class="pt" x="130" y="290" text-anchor="middle">PROTEGER</text><text class="ps" x="130" y="306" text-anchor="middle">sistemas y accesos</text></g>
+              <g class="pl" id="s2p1" opacity="0"><rect x="230" y="266" width="180" height="52"/><text class="pt" x="320" y="290" text-anchor="middle">AUTOMATIZAR</text><text class="ps" x="320" y="306" text-anchor="middle">tareas repetitivas</text></g>
+              <g class="pl" id="s2p2" opacity="0"><rect x="420" y="266" width="180" height="52"/><text class="pt" x="510" y="290" text-anchor="middle">ASEGURAR</text><text class="ps" x="510" y="306" text-anchor="middle">tecnología más segura</text></g>
+            </g>
+
+            <!-- ESCENA 3 · proyectos -->
+            <g id="s3" display="none">
+              <g id="s3win" opacity="0">
+                <rect x="40" y="58" width="380" height="244" fill="#0D1117" stroke="#2A313C"/>
+                <rect x="40" y="58" width="380" height="22" fill="#161B22"/>
+                <circle cx="53" cy="69" r="3.5" fill="#FF1E42"/><circle cx="65" cy="69" r="3.5" fill="#3A4350"/><circle cx="77" cy="69" r="3.5" fill="#3A4350"/>
+                <text x="92" y="73" font-size="9.5" fill="#8B949E" letter-spacing=".6">sentinel-audit · simulación</text>
+                <text x="56" y="100" font-size="9.5" fill="#5C6670">github.com/dmmartin-asr/sentinel-audit</text>
+                <rect x="56" y="136" width="348" height="6" fill="#1B222B"/>
+                <rect id="s3bar" x="56" y="136" width="0" height="6" fill="#FF1E42"/>
+                <text id="s3pct" x="56" y="158" font-size="9.5" fill="#8B949E">esperando…</text>
+              </g>
+              <text class="term" id="s3cmd" x="56" y="124" opacity="0"><tspan class="pr">$</tspan><tspan class="cmd" dx="6.6"></tspan></text>
+              <rect id="s3cur" x="56" y="114" width="7" height="13" fill="#FF1E42" opacity="0"/>
+              <text class="res" id="s3r0" x="56" y="182" opacity="0"><tspan class="ok">[ OK ]</tspan><tspan dx="6.6">usuarios · sin UID 0 duplicados</tspan></text>
+              <text class="res" id="s3r1" x="56" y="202" opacity="0"><tspan class="wn">[WARN]</tspan><tspan dx="6.6">permisos · /etc/shadow con 0644</tspan></text>
+              <text class="res" id="s3r2" x="56" y="222" opacity="0"><tspan class="ok">[ OK ]</tspan><tspan dx="6.6">ssh · PermitRootLogin no</tspan></text>
+              <text class="res" id="s3r3" x="56" y="242" opacity="0"><tspan class="wn">[WARN]</tspan><tspan dx="6.6">servicios · 0.0.0.0:3306 abierto</tspan></text>
+              <text class="res" id="s3r4" x="56" y="278" opacity="0"><tspan fill="#FF1E42">→</tspan><tspan dx="6.6">informe: report.html · report.json</tspan></text>
+
+              <g id="s3stamp" opacity="0" transform="translate(528 128)">
+                <rect x="-66" y="-34" width="132" height="68" fill="rgba(255,30,66,.06)" stroke="#FF1E42" stroke-width="2"/>
+                <rect x="-60" y="-28" width="120" height="56" fill="none" stroke="#FF1E42" stroke-width="1"/>
+                <text x="0" y="6" text-anchor="middle" class="disp" font-size="24" fill="#FF1E42">[DMM]</text>
+                <text x="0" y="21" text-anchor="middle" font-size="8.5" letter-spacing="2" fill="#E6EDF3">AUDITADO</text>
+              </g>
+
+              <g id="s3tog" opacity="0">
+                <rect x="450" y="200" width="160" height="28" fill="#0A0D12" stroke="#FF1E42"/>
+                <rect id="s3knob" x="453" y="203" width="77" height="22" fill="#D90429"/>
+                <text id="s3ta" x="491.5" y="218" text-anchor="middle" font-size="9" letter-spacing=".8" fill="#FFFFFF">EXPLICATIVO</text>
+                <text id="s3tb" x="568.5" y="218" text-anchor="middle" font-size="9" letter-spacing=".8" fill="#8B949E">TÉCNICO</text>
+              </g>
+              <g id="s3go" opacity="0">
+                <text x="530" y="266" text-anchor="middle" font-size="11" fill="#E6EDF3">./explore --projects</text>
+                <path id="s3arrow" d="M518 278 L530 290 L542 278" fill="none" stroke="#FF1E42" stroke-width="2.5" filter="url(#fGlow)"/>
+              </g>
+            </g>
+
+            <!-- HUD común -->
+            <g fill="none" stroke="#FF1E42" stroke-width="1.5">
+              <path d="M14 34V14H34"/><path d="M606 14H626V34"/><path d="M626 326V346H606"/><path d="M34 346H14V326"/>
+            </g>
+            <text x="40" y="30" class="hud-t">DMM://INTRO</text>
+            <text id="hudScene" x="600" y="30" class="hud-t" text-anchor="end">ESC 01/03</text>
+            <circle id="hudRec" cx="44" cy="337" r="3.5" fill="#FF1E42"/>
+            <text x="54" y="341" class="hud-t">REC</text>
+            <text id="hudTime" x="600" y="341" class="hud-t" text-anchor="end">00:00 / 00:36</text>
+            <rect width="640" height="360" fill="url(#fVig)" pointer-events="none"/>
+
+            <!-- Póster inicial -->
+            <g id="poster">
+              <rect width="640" height="360" fill="#07090D" opacity=".93"/>
+              <rect width="640" height="360" fill="url(#fGrid)"/>
+              <polygon points="500,80 578,125 578,215 500,260 422,215 422,125" fill="none" stroke="#FF1E42" stroke-width="1.5" opacity=".55"/>
+              <polygon points="500,104 557,137 557,203 500,236 443,203 443,137" fill="none" stroke="#FF1E42" stroke-width="1" stroke-dasharray="3 6" opacity=".45"/>
+              <text x="500" y="181" text-anchor="middle" class="disp" font-size="30" fill="#FF1E42" opacity=".85">DMM</text>
+              <g fill="none" stroke="#FF1E42" stroke-width="1.5">
+                <path d="M14 34V14H34"/><path d="M606 14H626V34"/><path d="M626 326V346H606"/><path d="M34 346H14V326"/>
+              </g>
+              <text x="44" y="252" font-size="10.5" letter-spacing="2.2" fill="#FF1E42">▮ VÍDEO INTRODUCTORIO</text>
+              <text x="44" y="290" class="disp" font-size="34" fill="#FFFFFF">dmmartin // intro</text>
+              <text x="44" y="314" font-size="11.5" fill="#8B949E" data-exp="Quién soy · Mi propósito · Mis proyectos" data-tec="whoami · objetivos · repositorios">Quién soy · Mi propósito · Mis proyectos</text>
+            </g>
+          </svg>
+          <span class="bigplay" id="bigPlay" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#FF1E42"/></svg>
+          </span>
+        </div>
+
+        <p class="subs"><span class="subs-tag" id="subsTag">CC</span><span class="subs-text" id="subsText">Pulsa reproducir para ver una presentación de 36 segundos.</span></p>
+
+        <div class="ctrls">
+          <button class="ctl cut" id="playBtn" type="button" aria-label="Reproducir">
+            <svg id="icPlay" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l9.5 5.5L4 13.5z" fill="currentColor"/></svg>
+            <svg id="icPause" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/></svg>
+            <svg id="icReplay" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M8 2.5a5.5 5.5 0 1 1-5.2 3.7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.5 2.5v4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+          <div class="track" id="track" role="slider" tabindex="0" aria-label="Progreso del vídeo" aria-valuemin="0" aria-valuemax="36" aria-valuenow="0" aria-valuetext="0:00 de 0:36">
+            <div class="rail"><div class="fill" id="fill"></div></div>
+            <span class="mk" style="left:33.333%"></span>
+            <span class="mk" style="left:66.666%"></span>
+            <span class="knob" id="knob"></span>
+          </div>
+          <span class="time"><b id="tNow">0:00</b> / 0:36</span>
+        </div>
+
+        <div class="scenes" role="group" aria-label="Escenas del vídeo">
+          <button class="scn cut on" type="button" data-scene="0"><span class="scn-n">ESC 1<span class="tm"> · 0:00</span></span><span class="scn-t" data-exp="Quién soy" data-tec="whoami · perfil">Quién soy</span><span class="scn-p"></span></button>
+          <button class="scn cut" type="button" data-scene="1"><span class="scn-n">ESC 2<span class="tm"> · 0:12</span></span><span class="scn-t" data-exp="Mi propósito" data-tec="Objetivos">Mi propósito</span><span class="scn-p"></span></button>
+          <button class="scn cut" type="button" data-scene="2"><span class="scn-n">ESC 3<span class="tm"> · 0:24</span></span><span class="scn-t" data-exp="Mis proyectos" data-tec="Repositorios">Mis proyectos</span><span class="scn-p"></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROPÓSITO ===================== -->
+  <section class="sec" id="proposito" aria-labelledby="h-prop">
+    <div class="wrap">
+      <div class="panel cut ticks">
+        <div class="sec-head"><span class="path">~/proposito</span><span class="status">3 pilares · 1 método</span></div>
+        <h2 id="h-prop" class="scr" data-exp="Para qué sirve este portfolio" data-tec="Propósito y enfoque">Para qué sirve este portfolio</h2>
+        <p class="lead" data-exp="Este portfolio enseña, con ejemplos sencillos, cómo cuido la tecnología de una empresa. Todo lo que hago gira en torno a tres ideas."
+          data-tec="Objetivos técnicos del perfil: hardening y control de accesos, automatización de operaciones con scripts reproducibles y seguridad defensiva documentada.">Este portfolio enseña, con ejemplos sencillos, cómo cuido la tecnología de una empresa. Todo lo que hago gira en torno a tres ideas.</p>
+
+        <div class="pillars">
+          <article class="pillar cut">
+            <svg class="pi-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 16l4 4 7-8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <h3>Proteger</h3>
+            <p data-exp="Revisar quién puede entrar en cada ordenador y cerrar las puertas que no hacen falta. Es como cambiar la cerradura y dar llaves solo a quien las necesita."
+              data-tec="Hardening de sistemas Linux: mínimo privilegio, revisión de cuentas y sudoers, permisos de ficheros sensibles, cierre de servicios expuestos y SSH seguro.">Revisar quién puede entrar en cada ordenador y cerrar las puertas que no hacen falta. Es como cambiar la cerradura y dar llaves solo a quien las necesita.</p>
+            <p class="pi-ex"><span class="pi-k" data-exp="Ejemplo" data-tec="En la práctica">Ejemplo</span><code data-exp="Impedir que alguien entre como administrador desde fuera." data-tec="PermitRootLogin no · ufw default deny incoming">Impedir que alguien entre como administrador desde fuera.</code></p>
+          </article>
+          <article class="pillar cut">
+            <svg class="pi-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 12A10.5 10.5 0 0 0 7.5 8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 3.5v5.5h5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 20a10.5 10.5 0 0 0 18.5 3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M25 28.5V23h-5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/></svg>
+            <h3>Automatizar</h3>
+            <p data-exp="Enseñar al ordenador a hacer solo las tareas repetitivas, como revisar la seguridad cada noche, para no depender de la memoria de nadie."
+              data-tec="Scripts Bash y Python idempotentes, programados con cron o systemd timers, con salida estructurada en JSON y códigos de retorno aprovechables por otras herramientas.">Enseñar al ordenador a hacer solo las tareas repetitivas, como revisar la seguridad cada noche, para no depender de la memoria de nadie.</p>
+            <p class="pi-ex"><span class="pi-k" data-exp="Ejemplo" data-tec="En la práctica">Ejemplo</span><code data-exp="Una revisión automática cada noche a las 3:00." data-tec="0 3 * * * /opt/sentinel-audit/run.sh --json">Una revisión automática cada noche a las 3:00.</code></p>
+          </article>
+          <article class="pillar cut">
+            <svg class="pi-ic" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="14" width="18" height="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 14v-4a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 19v4" stroke="currentColor" stroke-width="2"/></svg>
+            <h3>Asegurar</h3>
+            <p data-exp="Dejar todo comprobado y explicado: cada revisión genera un informe que cualquiera puede entender, con lo que está bien y lo que hay que arreglar."
+              data-tec="Trazabilidad y reproducibilidad: registros centralizados, informes JSON/HTML versionados y documentación de cada cambio, dentro de una estrategia de defensa en profundidad.">Dejar todo comprobado y explicado: cada revisión genera un informe que cualquiera puede entender, con lo que está bien y lo que hay que arreglar.</p>
+            <p class="pi-ex"><span class="pi-k" data-exp="Ejemplo" data-tec="En la práctica">Ejemplo</span><code data-exp="Un informe con el sello [DMM] que resume el estado del equipo." data-tec="report.json → SIEM · report.html → lectura humana">Un informe con el sello [DMM] que resume el estado del equipo.</code></p>
+          </article>
+        </div>
+
+        <h3 class="sub-h" data-exp="Cómo trabajo" data-tec="Método de trabajo">Cómo trabajo</h3>
+        <ol class="method">
+          <li><span class="m-n">1</span><b>Detectar</b><span data-exp="Buscar qué está mal o desprotegido." data-tec="Auditoría: cuentas, permisos, puertos y configuración.">Buscar qué está mal o desprotegido.</span></li>
+          <li><span class="m-n">2</span><b>Corregir</b><span data-exp="Arreglarlo sin romper nada." data-tec="Remediación con mínimo privilegio y cambios reversibles.">Arreglarlo sin romper nada.</span></li>
+          <li><span class="m-n">3</span><b>Automatizar</b><span data-exp="Que la revisión se repita sola." data-tec="Scripts idempotentes con cron o systemd timers.">Que la revisión se repita sola.</span></li>
+          <li><span class="m-n">4</span><b>Documentar</b><span data-exp="Dejarlo explicado para cualquiera." data-tec="Informes JSON/HTML versionados con sello [DMM].">Dejarlo explicado para cualquiera.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MAPA ASIR ===================== -->
+  <section class="sec" id="mapa-asir" aria-labelledby="h-mapa">
+    <div class="wrap">
+      <div class="panel cut ticks">
+        <div class="sec-head"><span class="path">~/mapa-asir</span><span class="status">10 módulos técnicos</span></div>
+        <h2 id="h-mapa" class="scr" data-exp="Lo que aprendo en ASIR" data-tec="Mapa curricular ASIR">Lo que aprendo en ASIR</h2>
+        <p class="lead" data-exp="Estas son las asignaturas técnicas del ciclo. Pulsa cualquiera para ver qué se aprende y para qué sirve. Cada línea une una asignatura de 1.º con la de 2.º que la continúa."
+          data-tec="Módulos profesionales técnicos de 1.º y 2.º agrupados por área. Selecciona un módulo para ver contenidos, herramientas, módulos relacionados y proyectos donde se aplica.">Estas son las asignaturas técnicas del ciclo. Pulsa cualquiera para ver qué se aprende y para qué sirve. Cada línea une una asignatura de 1.º con la de 2.º que la continúa.</p>
+        <div class="asir-map" id="asirMap" role="group" aria-label="Módulos de ASIR"></div>
+        <div class="asir-detail cut" id="asirDetail" aria-live="polite"></div>
+        <p class="fine" data-exp="Se muestran los módulos técnicos. Los módulos transversales y las prácticas en empresa cambian según la comunidad autónoma."
+          data-tec="Solo módulos técnicos del título (CFGS ASIR). Los transversales y la formación en empresa varían según la comunidad autónoma y el plan de estudios.">Se muestran los módulos técnicos. Los módulos transversales y las prácticas en empresa cambian según la comunidad autónoma.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROYECTOS ===================== -->
+  <section class="sec" id="proyectos" aria-labelledby="h-proy">
+    <div class="wrap">
+      <div class="panel cut ticks">
+        <div class="sec-head"><span class="path">~/proyectos</span><span class="status dev">1 repositorio · en desarrollo</span></div>
+        <h2 id="h-proy" class="scr" data-exp="Proyectos reales" data-tec="Proyectos y laboratorios">Proyectos reales</h2>
+        <p class="lead" data-exp="Herramientas que construyo, qué problema resuelven y cómo funcionan, explicado paso a paso."
+          data-tec="Repositorios con objetivo, stack, demo y resultados. Cada informe generado lleva el sello [DMM].">Herramientas que construyo, qué problema resuelven y cómo funcionan, explicado paso a paso.</p>
+
+        <article class="proj">
+          <div class="proj-h">
+            <a class="proj-n" href="https://github.com/dmmartin-asr/sentinel-audit" target="_blank" rel="noopener">sentinel-audit ↗</a>
+            <div class="tags"><span class="tag">Python</span><span class="tag">Bash</span><span class="tag">Linux</span><span class="tag">MIT</span></div>
+          </div>
+          <p class="proj-d" data-exp="Revisa un ordenador con Linux y avisa de lo que está mal protegido: cuentas de usuario, permisos de archivos, servicios abiertos a la red y acceso remoto. Al terminar, entrega un informe fácil de leer."
+            data-tec="Herramienta de auditoría de seguridad para Linux: enumera usuarios, permisos, servicios expuestos y configuración SSH, y genera informes en JSON (integrable) y HTML (legible).">Revisa un ordenador con Linux y avisa de lo que está mal protegido: cuentas de usuario, permisos de archivos, servicios abiertos a la red y acceso remoto. Al terminar, entrega un informe fácil de leer.</p>
+          <ul class="checks">
+            <li><b>Usuarios</b><span data-exp="¿Hay administradores de más?" data-tec="UID 0 duplicados, cuentas sin contraseña, sudoers.">¿Hay administradores de más?</span></li>
+            <li><b>Permisos</b><span data-exp="¿Se pueden leer archivos privados?" data-tec="Ficheros sensibles, SUID/SGID, world-writable.">¿Se pueden leer archivos privados?</span></li>
+            <li><b>Servicios</b><span data-exp="¿Hay puertas abiertas a la red?" data-tec="Puertos en escucha, bind 0.0.0.0, cortafuegos.">¿Hay puertas abiertas a la red?</span></li>
+            <li><b>SSH</b><span data-exp="¿El acceso remoto es seguro?" data-tec="sshd_config: root login, contraseñas, claves.">¿El acceso remoto es seguro?</span></li>
+          </ul>
+
+          <div class="demo cut">
+            <div class="demo-bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="demo-t">sentinel-audit · <span data-exp="simulación" data-tec="demo client-side">simulación</span></span>
+              <button class="btn cut primary sm" id="runAudit" type="button" data-exp="▶ Ejecutar auditoría" data-tec="▶ ./sentinel-audit --full">▶ Ejecutar auditoría</button>
+            </div>
+            <pre class="console" id="console" aria-label="Salida de la auditoría"></pre>
+            <div class="tabs" role="tablist" aria-label="Formato del informe">
+              <button class="tab on" type="button" role="tab" id="tabHtml" aria-selected="true" aria-controls="repHtml" data-exp="Informe HTML" data-tec="report.html">Informe HTML</button>
+              <button class="tab" type="button" role="tab" id="tabJson" aria-selected="false" aria-controls="repJson" tabindex="-1" data-exp="Datos (JSON)" data-tec="report.json">Datos (JSON)</button>
+            </div>
+            <div class="rep-wrap" id="repHtml" role="tabpanel" aria-labelledby="tabHtml"></div>
+            <div class="rep-wrap" id="repJson" role="tabpanel" aria-labelledby="tabJson" hidden>
+              <div class="json-bar"><span class="mono" data-exp="El mismo informe, en formato para máquinas." data-tec="Salida estructurada para SIEM, CI o scripts.">El mismo informe, en formato para máquinas.</span><button class="btn cut sm" id="copyJson" type="button">Copiar JSON</button></div>
+              <pre class="json" id="jsonOut"></pre>
+            </div>
+            <p class="fine demo-note" data-exp="Es una simulación con datos de ejemplo para enseñar cómo funcionará la herramienta, que está en desarrollo. No analiza tu ordenador."
+              data-tec="Simulación con datos de ejemplo (host de laboratorio ficticio). La herramienta está en desarrollo; esta demo no ejecuta nada en tu equipo.">Es una simulación con datos de ejemplo para enseñar cómo funcionará la herramienta, que está en desarrollo. No analiza tu ordenador.</p>
+          </div>
+        </article>
+
+        <div class="proj-next">
+          <span class="path">~/proyectos/siguiente</span>
+          <p data-exp="Estoy preparando el siguiente proyecto. Aparecerá aquí cuando tenga algo que enseñar."
+            data-tec="Siguiente repositorio en preparación. Se publicará con README, licencia y demo.">Estoy preparando el siguiente proyecto. Aparecerá aquí cuando tenga algo que enseñar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACTO ===================== -->
+  <section class="sec" id="contacto" aria-labelledby="h-cont">
+    <div class="wrap">
+      <div class="panel cut ticks">
+        <div class="sec-head"><span class="path">~/contacto</span></div>
+        <h2 id="h-cont" class="scr" data-exp="Hablemos" data-tec="Contacto">Hablemos</h2>
+        <p class="lead" data-exp="¿Tienes una pregunta, una propuesta o quieres comentar algún proyecto? Copia mi correo y escríbeme."
+          data-tec="Canales de contacto para colaboraciones, propuestas y revisión técnica de proyectos.">¿Tienes una pregunta, una propuesta o quieres comentar algún proyecto? Copia mi correo y escríbeme.</p>
+        <div class="contact">
+          <div class="ci">
+            <span class="ci-k">Correo</span>
+            <span class="ci-v" id="mailVal">[CORREO PENDIENTE]</span>
+            <div class="ci-a">
+              <button class="btn cut sm primary" id="copyMail" type="button">Copiar correo</button>
+              <a class="btn cut sm" id="mailLink" href="#contacto" hidden>Escribir ↗</a>
+            </div>
+          </div>
+          <div class="ci">
+            <span class="ci-k">LinkedIn</span>
+            <span class="ci-v" id="liVal">[LINKEDIN PENDIENTE]</span>
+            <div class="ci-a"><a class="btn cut sm" id="liLink" href="#contacto" target="_blank" rel="noopener" hidden>Ver perfil ↗</a></div>
+          </div>
+          <div class="ci">
+            <span class="ci-k">GitHub</span>
+            <span class="ci-v" id="ghVal">github.com/dmmartin-asr</span>
+            <div class="ci-a">
+              <button class="btn cut sm" id="copyGh" type="button">Copiar enlace</button>
+              <a class="btn cut sm" href="https://github.com/dmmartin-asr" target="_blank" rel="noopener">Abrir ↗</a>
+            </div>
+          </div>
+          <div class="ci">
+            <span class="ci-k">Idiomas</span>
+            <span class="ci-v">Español (nativo) · Inglés (intermedio) · Francés (básico)</span>
+          </div>
+        </div>
+        <p class="fine" data-exp="Esta web no usa formularios, cookies ni rastreadores. Solo guarda en tu navegador el modo de lectura que elijas."
+          data-tec="Sin formularios, cookies ni analítica. localStorage solo guarda la preferencia de modo (clave dmm-mode).">Esta web no usa formularios, cookies ni rastreadores. Solo guarda en tu navegador el modo de lectura que elijas.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b>[DMM]</b> dmmartin // sys · 2026</span>
+    <a href="https://github.com/dmmartin-asr/dmmartin-asr.github.io" target="_blank" rel="noopener">Código fuente ↗</a>
+    <span data-exp="Hecho a mano con HTML, CSS y JavaScript" data-tec="HTML5 · CSS3 · JavaScript sin frameworks · GitHub Pages">Hecho a mano con HTML, CSS y JavaScript</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ====== EDITA AQUÍ tus datos de contacto (déjalos vacíos para mostrar «pendiente») ====== */
+const CONTACT = {
+  email: 'danimormartin@gmail.com',
+  linkedin: ''    // p. ej. 'https://www.linkedin.com/in/tu-usuario'
+};
+const root = document.documentElement;
+const $ = (id) => document.getElementById(id);
+const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+let reduced = mq.matches;
+
+/* ---------- almacenamiento seguro ---------- */
+const store = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } }
+};
+
+/* ---------- utilidades ---------- */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (x, a, b) => clamp((x - a) / (b - a));
+const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+const op = (el, v) => el.setAttribute('opacity', clamp(v).toFixed(3));
+const fmt = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const NS = 'http://www.w3.org/2000/svg';
+const mk = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (parent) parent.appendChild(el); return el; };
+
+let mode = store.get('dmm-mode') === 'tec' ? 'tec' : 'exp';
+
+/* =====================================================================
+   REPRODUCTOR · vídeo introductorio animado en SVG
+   ===================================================================== */
+const SCENES = [
+  { dur: 12, cues: [
+    { at: 0, exp: 'Hola, soy dmmartin. Estudio 2.º de ASIR: aprendo a montar y cuidar los ordenadores y las redes que usa una empresa.',
+             tec: 'dmmartin · 2.º de ASIR (Administración de Sistemas Informáticos en Red). Perfil: sysadmin en formación orientado a seguridad.' },
+    { at: 4, exp: 'Es como ser a la vez el mecánico y el vigilante de la tecnología: que todo funcione y que nadie entre sin permiso.',
+             tec: 'Base: administración de sistemas Linux y Windows Server, servicios de red, bases de datos, seguridad y alta disponibilidad.' },
+    { at: 8, exp: 'Este portfolio enseña lo que voy aprendiendo, con proyectos reales que puedes probar.',
+             tec: 'Enfoque práctico: laboratorios, scripting en Bash y Python y documentación técnica de cada proyecto.' }
+  ]},
+  { dur: 12, cues: [
+    { at: 0, exp: 'Mi primer objetivo es proteger los sistemas, igual que pones una buena cerradura en la puerta de casa.',
+             tec: 'Proteger: hardening, control de accesos, mínimo privilegio y filtrado en el perímetro (fw01).' },
+    { at: 4, exp: 'El segundo es automatizar: que el ordenador haga solo las tareas repetitivas, sin olvidos ni errores.',
+             tec: 'Automatizar: scripts Bash y Python idempotentes y programados con cron para auditoría y mantenimiento.' },
+    { at: 8, exp: 'Y el tercero, que la tecnología sea más segura para todas las personas que la usan.',
+             tec: 'Seguridad por diseño: defensa en profundidad, registros auditables (SIEM) e informes reproducibles.' }
+  ]},
+  { dur: 12, cues: [
+    { at: 0, exp: 'Más abajo encontrarás mis proyectos reales, explicados paso a paso.',
+             tec: 'Cada proyecto incluye repositorio en GitHub, objetivo, stack tecnológico y resultados.' },
+    { at: 4, exp: 'Por ejemplo, sentinel-audit revisa un ordenador con Linux y avisa de lo que está mal protegido.',
+             tec: 'sentinel-audit (Python + Bash, MIT): audita usuarios, permisos, servicios expuestos y SSH; informe JSON/HTML.' },
+    { at: 8, exp: 'Usa el interruptor de arriba para cambiar entre la explicación sencilla y el detalle técnico.',
+             tec: 'Cambia a Modo Explicativo para una versión sin jerga, o sigue en Modo Técnico para el detalle.' }
+  ]}
+];
+const START = []; let TOTAL = 0;
+SCENES.forEach((s) => { START.push(TOTAL); TOTAL += s.dur; });
+const POSTER_TXT = {
+  exp: 'Pulsa reproducir para ver una presentación de 36 segundos en tres escenas.',
+  tec: 'Intro · 3 escenas · 0:36 · subtítulos según el modo de lectura activo.'
+};
+
+const P = {
+  stage: $('stage'), poster: $('poster'), bigPlay: $('bigPlay'),
+  playBtn: $('playBtn'), icPlay: $('icPlay'), icPause: $('icPause'), icReplay: $('icReplay'),
+  track: $('track'), fill: $('fill'), knob: $('knob'), tNow: $('tNow'),
+  subsText: $('subsText'), subsTag: $('subsTag'),
+  hudScene: $('hudScene'), hudTime: $('hudTime'), hudRec: $('hudRec'),
+  groups: [$('s1'), $('s2'), $('s3')],
+  scnBtns: Array.from(document.querySelectorAll('.scn'))
+};
+let t = 0, playing = false, started = false, raf = 0, last = 0, curKey = '';
+
+/* ----- Escena 1 ----- */
+const S1 = {
+  hex: $('s1hex'), ring: $('s1ring'), dmm: $('s1dmm'), name: $('s1name'), sub: $('s1sub'), term: $('s1term'), cur: $('s1cur'),
+  typed: [
+    { el: $('s1l1'), cmd: 'whoami', a: 0.9, b: 1.9 },
+    { el: $('s1l3'), cmd: 'cat estudios.txt', a: 2.6, b: 3.8 },
+    { el: $('s1l5'), cmd: 'ls modulos/', a: 4.6, b: 5.5 },
+    { el: $('s1l6'), cmd: './portfolio --start', a: 8.4, b: 10.0 }
+  ],
+  shown: [ { el: $('s1l2'), a: 2.1 }, { el: $('s1l4'), a: 4.0 } ],
+  chips: [ $('s1c0'), $('s1c1'), $('s1c2'), $('s1c3') ]
+};
+S1.typed.forEach((l) => { l.pr = l.el.querySelector('.pr'); l.cm = l.el.querySelector('.cmd'); });
+
+function typeLine(l, x0, now) {
+  op(l.el, seg(now, l.a - 0.25, l.a));
+  const n = Math.round(l.cmd.length * seg(now, l.a, l.b));
+  const s = l.cmd.slice(0, n);
+  if (l.cm.textContent !== s) l.cm.textContent = s;
+  return now >= l.a - 0.25;
+}
+function placeCursor(cur, l, x0, y, now) {
+  let w = 0;
+  try { w = l.pr.getComputedTextLength() + 6.6 + l.cm.getComputedTextLength(); } catch (e) { w = (l.pr.textContent.length + 1 + l.cm.textContent.length) * 6.6; }
+  cur.setAttribute('x', (x0 + w + 2).toFixed(1));
+  cur.setAttribute('y', y - 10);
+  const blink = now > l.b ? (Math.floor(now * 2.2) % 2 ? 0.15 : 1) : 1;
+  op(cur, blink);
+}
+function r1(l) {
+  S1.hex.setAttribute('stroke-dashoffset', (372 * (1 - ease(seg(l, 0.1, 1.5)))).toFixed(1));
+  op(S1.ring, seg(l, 0.5, 1.4) * 0.8);
+  S1.ring.setAttribute('transform', 'rotate(' + ((l * 16) % 360).toFixed(2) + ' 160 186)');
+  op(S1.dmm, seg(l, 1.0, 1.6));
+  op(S1.name, seg(l, 1.4, 2.0));
+  op(S1.sub, seg(l, 1.7, 2.3));
+  op(S1.term, seg(l, 0.4, 0.9));
+  let active = null;
+  S1.typed.forEach((ln) => { if (typeLine(ln, 304, l)) active = ln; });
+  S1.shown.forEach((s) => op(s.el, seg(l, s.a, s.a + 0.25)));
+  S1.chips.forEach((c, i) => {
+    const p = seg(l, 5.9 + i * 0.32, 6.25 + i * 0.32);
+    op(c, p); c.setAttribute('transform', 'translate(0 ' + (6 * (1 - ease(p))).toFixed(2) + ')');
+  });
+  if (active) placeCursor(S1.cur, active, 304, +active.el.getAttribute('y'), l); else op(S1.cur, 0);
+}
+
+/* ----- Escena 2 ----- */
+const N2 = {
+  inet: [40, 150, 'internet'], fw: [130, 150, 'fw01'], core: [262, 150, 'core-sw'],
+  web: [388, 82, 'srv-web'], dc: [420, 150, 'dc01'], db: [388, 218, 'db01'],
+  siem: [544, 108, 'siem'], audit: [540, 190, 'audit']
+};
+const E2 = [['inet','fw'],['fw','core'],['core','web'],['core','dc'],['core','db'],['web','siem'],['dc','siem'],['dc','audit'],['db','audit'],['siem','audit']];
+const S2 = { edges: [], nodes: [], pk: [], shield: $('s2shield'), depth: $('s2depth'), threat: $('s2threat'), burst: $('s2burst'), deny: $('s2deny'),
+  scan: $('s2scan'), cron: $('s2cron'), pills: [$('s2p0'), $('s2p1'), $('s2p2')] };
+(function build2() {
+  const ge = $('s2edges'), gn = $('s2nodes'), gp = $('s2pk');
+  E2.forEach(([a, b]) => {
+    const A = N2[a], B = N2[b];
+    const len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    const el = mk('line', { x1: A[0], y1: A[1], x2: B[0], y2: B[1], class: 'edge', 'stroke-dasharray': len.toFixed(1), 'stroke-dashoffset': len.toFixed(1) }, ge);
+    if (a === 'inet') el.setAttribute('stroke-dasharray', '3 4');
+    S2.edges.push({ el, len, dashed: a === 'inet' });
+  });
+  Object.keys(N2).forEach((k) => {
+    const [x, y, label] = N2[k];
+    const g = mk('g', { class: 'nd', opacity: 0 }, gn);
+    const c = mk('circle', { cx: x, cy: y, r: k === 'inet' ? 9 : 6 }, g);
+    if (k === 'inet') { c.setAttribute('stroke', '#5C6670'); c.setAttribute('stroke-dasharray', '2 3'); }
+    const tx = mk('text', { x: x, y: y + 20, 'text-anchor': 'middle' }, g); tx.textContent = label;
+    S2.nodes.push(g);
+  });
+  [['core','web',0.55,0],['core','db',0.45,0.4],['dc','siem',0.6,0.2],['fw','core',0.5,0.7],['db','audit',0.5,0.1]].forEach(([a,b,sp,ph]) => {
+    const el = mk('circle', { r: 2.6, fill: '#E6EDF3', opacity: 0 }, gp);
+    S2.pk.push({ el, A: N2[a], B: N2[b], sp, ph });
+  });
+})();
+function r2(l) {
+  S2.edges.forEach((e, i) => {
+    const p = ease(seg(l, 0.15 + i * 0.07, 0.85 + i * 0.07));
+    if (e.dashed) op(e.el, p); else e.el.setAttribute('stroke-dashoffset', (e.len * (1 - p)).toFixed(1));
+  });
+  S2.nodes.forEach((n, i) => op(n, seg(l, 0.05 + i * 0.07, 0.45 + i * 0.07)));
+  const pkOn = seg(l, 1.2, 1.7);
+  S2.pk.forEach((k) => {
+    const f = (l * k.sp + k.ph) % 1;
+    k.el.setAttribute('cx', (k.A[0] + (k.B[0] - k.A[0]) * f).toFixed(1));
+    k.el.setAttribute('cy', (k.A[1] + (k.B[1] - k.A[1]) * f).toFixed(1));
+    op(k.el, pkOn * (0.35 + 0.65 * Math.sin(Math.PI * f)));
+  });
+  // amenaza bloqueada en fw01
+  const tp = seg(l, 1.4, 2.7);
+  S2.threat.setAttribute('cx', (40 + 82 * tp).toFixed(1));
+  S2.threat.setAttribute('cy', 150);
+  op(S2.threat, l >= 1.4 && l < 2.7 ? 1 : 0);
+  const bp = seg(l, 2.7, 3.5);
+  S2.burst.setAttribute('r', (4 + 26 * ease(bp)).toFixed(1));
+  op(S2.burst, l >= 2.7 ? (1 - bp) : 0);
+  op(S2.deny, seg(l, 2.7, 2.9) * (1 - seg(l, 4.4, 4.9)));
+  // automatización: barrido desde audit
+  if (l >= 4 && l < 8.4) {
+    const f = ((l - 4) % 1.3) / 1.3;
+    S2.scan.setAttribute('r', (8 + 64 * f).toFixed(1));
+    op(S2.scan, (1 - f) * 0.7 * seg(l, 4, 4.3) * (1 - seg(l, 8, 8.4)));
+  } else op(S2.scan, 0);
+  op(S2.cron, seg(l, 4.3, 4.8) * (1 - seg(l, 8.2, 8.7)));
+  // seguridad: escudo de defensa en profundidad
+  const sp = seg(l, 8.1, 9.2);
+  op(S2.shield, sp); op(S2.depth, seg(l, 8.6, 9.2));
+  S2.shield.setAttribute('stroke-dashoffset', (-l * 6).toFixed(1));
+  const act = l < 4 ? 0 : l < 8 ? 1 : 2;
+  S2.pills.forEach((p, i) => {
+    op(p, seg(l, 0.3 + i * 0.15, 0.8 + i * 0.15));
+    const cls = i === act ? 'pl on' : 'pl';
+    if (p.getAttribute('class') !== cls) p.setAttribute('class', cls);
+  });
+}
+
+/* ----- Escena 3 ----- */
+const S3 = { win: $('s3win'), cmd: { el: $('s3cmd'), cmd: 'sudo ./sentinel-audit --full', a: 0.6, b: 2.0 }, cur: $('s3cur'),
+  bar: $('s3bar'), pct: $('s3pct'), res: [$('s3r0'), $('s3r1'), $('s3r2'), $('s3r3'), $('s3r4')],
+  stamp: $('s3stamp'), tog: $('s3tog'), knob: $('s3knob'), ta: $('s3ta'), tb: $('s3tb'), go: $('s3go'), arrow: $('s3arrow') };
+S3.cmd.pr = S3.cmd.el.querySelector('.pr'); S3.cmd.cm = S3.cmd.el.querySelector('.cmd');
+let lastPct = '';
+function r3(l) {
+  const w = ease(seg(l, 0, 0.5));
+  op(S3.win, w); S3.win.setAttribute('transform', 'translate(0 ' + (8 * (1 - w)).toFixed(2) + ')');
+  typeLine(S3.cmd, 56, l);
+  if (l >= S3.cmd.a - 0.25 && l < 3.9) placeCursor(S3.cur, S3.cmd, 56, 124, l); else op(S3.cur, 0);
+  const bp = seg(l, 2.1, 3.8);
+  S3.bar.setAttribute('width', (348 * ease(bp)).toFixed(1));
+  const txt = l < 2.1 ? 'esperando…' : bp < 1 ? 'escaneando… ' + Math.round(bp * 100) + '%' : 'completado · 4 comprobaciones · 2 avisos';
+  if (txt !== lastPct) { S3.pct.textContent = txt; lastPct = txt; }
+  S3.res.forEach((r, i) => {
+    const a = i < 4 ? 4.0 + i * 0.45 : 6.0;
+    const p = seg(l, a, a + 0.3);
+    op(r, p); r.setAttribute('transform', 'translate(' + (-8 * (1 - ease(p))).toFixed(2) + ' 0)');
+  });
+  const sp = ease(seg(l, 6.4, 7.0));
+  op(S3.stamp, sp);
+  S3.stamp.setAttribute('transform', 'translate(528 128) rotate(' + (-8 * sp).toFixed(2) + ') scale(' + (1.7 - 0.7 * sp).toFixed(3) + ')');
+  op(S3.tog, seg(l, 8.0, 8.5));
+  const q = Math.max(0, l - 8) % 2.4;
+  const pos = ease(seg(q, 0.5, 0.85)) - ease(seg(q, 1.7, 2.05));
+  S3.knob.setAttribute('x', (453 + 77 * pos).toFixed(1));
+  S3.ta.setAttribute('fill', pos < 0.5 ? '#FFFFFF' : '#8B949E');
+  S3.tb.setAttribute('fill', pos >= 0.5 ? '#FFFFFF' : '#8B949E');
+  op(S3.go, seg(l, 9.0, 9.6));
+  S3.arrow.setAttribute('transform', 'translate(0 ' + (Math.sin(l * 4.5) * 3).toFixed(2) + ')');
+}
+const RENDER = [r1, r2, r3];
+
+function locate(time) {
+  const tt = Math.min(time, TOTAL - 1e-4);
+  for (let k = 0; k < SCENES.length; k++) if (tt < START[k] + SCENES[k].dur) return { i: k, local: tt - START[k] };
+  return { i: SCENES.length - 1, local: SCENES[SCENES.length - 1].dur };
+}
+function updateSubs(force) {
+  if (!started) {
+    const key = 'poster-' + mode;
+    if (force || key !== curKey) { P.subsText.textContent = POSTER_TXT[mode]; P.subsTag.textContent = 'CC'; curKey = key; }
+    return;
+  }
+  const { i, local } = locate(t);
+  const cues = SCENES[i].cues;
+  let c = 0; for (let k = 0; k < cues.length; k++) if (local >= cues[k].at) c = k;
+  const key = i + '-' + c + '-' + mode;
+  if (force || key !== curKey) { P.subsText.textContent = cues[c][mode]; P.subsTag.textContent = 'ESC ' + (i + 1); curKey = key; }
+}
+function render() {
+  const { i, local } = locate(t);
+  const s = SCENES[i];
+  P.groups.forEach((g, k) => {
+    if (k !== i) { if (g.getAttribute('display') !== 'none') g.setAttribute('display', 'none'); return; }
+    if (g.hasAttribute('display')) g.removeAttribute('display');
+    let o = i === 0 ? 1 : seg(local, 0, 0.35);
+    if (i < SCENES.length - 1) o = Math.min(o, seg(s.dur - local, 0, 0.35));
+    g.setAttribute('opacity', o.toFixed(3));
+  });
+  RENDER[i](local);
+  if (started) P.poster.setAttribute('display', 'none'); else P.poster.removeAttribute('display');
+  const pct = (t / TOTAL) * 100;
+  P.fill.style.width = pct + '%';
+  P.knob.style.left = pct + '%';
+  P.tNow.textContent = fmt(t);
+  P.hudScene.textContent = 'ESC 0' + (i + 1) + '/03';
+  P.hudTime.textContent = '00:' + String(Math.floor(t)).padStart(2, '0') + ' / 00:' + TOTAL;
+  op(P.hudRec, playing ? (Math.floor(t * 1.6) % 2 ? 0.2 : 1) : 0.45);
+  P.track.setAttribute('aria-valuenow', Math.floor(t));
+  P.track.setAttribute('aria-valuetext', fmt(t) + ' de ' + fmt(TOTAL) + ', escena ' + (i + 1));
+  P.scnBtns.forEach((b, k) => {
+    const on = k === i;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const pr = b.querySelector('.scn-p');
+    const v = k < i ? 100 : k > i ? 0 : (local / SCENES[k].dur) * 100;
+    pr.style.width = (started ? v : 0) + '%';
+  });
+  updateSubs(false);
+}
+function updateUI() {
+  const ended = t >= TOTAL;
+  P.icPlay.toggleAttribute('hidden', playing || ended);
+  P.icPause.toggleAttribute('hidden', !playing);
+  P.icReplay.toggleAttribute('hidden', playing || !ended);
+  const lbl = playing ? 'Pausar' : ended ? 'Volver a reproducir' : 'Reproducir';
+  P.playBtn.setAttribute('aria-label', lbl);
+  P.stage.setAttribute('aria-label', lbl + ' vídeo introductorio');
+  P.bigPlay.hidden = playing;
+}
+function frame(now) {
+  raf = 0;
+  if (!playing) return;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  t += dt;
+  if (t >= TOTAL) { t = TOTAL; playing = false; updateUI(); }
+  render();
+  if (playing) raf = requestAnimationFrame(frame);
+}
+function setPlaying(p) {
+  if (p) {
+    if (t >= TOTAL) t = 0;
+    started = true; playing = true; last = performance.now();
+    if (!raf) raf = requestAnimationFrame(frame);
+  } else playing = false;
+  updateUI(); render();
+}
+function seek(time) { t = clamp(time, 0, TOTAL); started = true; updateUI(); render(); }
+const toggle = () => setPlaying(!playing);
+
+P.playBtn.addEventListener('click', toggle);
+P.stage.addEventListener('click', toggle);
+P.stage.addEventListener('keydown', (e) => {
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'k') { e.preventDefault(); toggle(); }
+});
+P.scnBtns.forEach((b) => b.addEventListener('click', () => { seek(START[+b.dataset.scene]); setPlaying(true); }));
+let dragging = false;
+const seekX = (x) => { const r = P.track.getBoundingClientRect(); seek(((x - r.left) / r.width) * TOTAL); };
+P.track.addEventListener('pointerdown', (e) => { dragging = true; try { P.track.setPointerCapture(e.pointerId); } catch (_) {} seekX(e.clientX); });
+P.track.addEventListener('pointermove', (e) => { if (dragging) seekX(e.clientX); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => P.track.addEventListener(ev, () => { dragging = false; }));
+P.track.addEventListener('keydown', (e) => {
+  const map = { ArrowLeft: -2, ArrowDown: -2, ArrowRight: 2, ArrowUp: 2 };
+  if (e.key in map) { e.preventDefault(); seek(t + map[e.key]); }
+  else if (e.key === 'Home') { e.preventDefault(); seek(0); }
+  else if (e.key === 'End') { e.preventDefault(); seek(TOTAL); }
+  else if (e.key === 'PageDown') { e.preventDefault(); seek(START[Math.min(2, locate(t).i + 1)]); }
+  else if (e.key === 'PageUp') { e.preventDefault(); seek(START[Math.max(0, locate(t).i - 1)]); }
+  else if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && playing) last = performance.now(); });
+
+/* =====================================================================
+   MODO EXPLICATIVO / TÉCNICO
+   ===================================================================== */
+const sw = $('modeSwitch');
+const toastEl = $('toast');
+let toastT = 0;
+const GLYPHS = '!<>-_\\/[]{}=+*^?#01';
+function scramble(el, final) {
+  if (el._scr) clearInterval(el._scr);
+  let f = 0; const total = 12;
+  el._scr = setInterval(() => {
+    f++;
+    const n = Math.floor((final.length * f) / total);
+    let out = final.slice(0, n);
+    for (let k = n; k < final.length; k++) out += final[k] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+    el.textContent = out;
+    if (f >= total) { clearInterval(el._scr); el._scr = 0; el.textContent = final; }
+  }, 30);
+}
+function showToast(m) {
+  toast(m === 'tec' ? 'Modo Técnico activado · detalle para IT y empresas' : 'Modo Explicativo activado · lenguaje para todos');
+}
+function applyMode(m, fx) {
+  mode = m === 'tec' ? 'tec' : 'exp';
+  root.setAttribute('data-mode', mode);
+  sw.setAttribute('aria-checked', mode === 'tec' ? 'true' : 'false');
+  document.querySelectorAll('[data-exp]').forEach((el) => {
+    const txt = el.getAttribute(mode === 'tec' ? 'data-tec' : 'data-exp');
+    if (txt == null) return;
+    if (fx && !reduced && el.classList.contains('scr')) scramble(el, txt);
+    else if (el.textContent !== txt) el.textContent = txt;
+  });
+  updateSubs(true);
+  if (fx) { store.set('dmm-mode', mode); showToast(mode); }
+}
+sw.addEventListener('click', () => applyMode(mode === 'tec' ? 'exp' : 'tec', true));
+
+/* Sección activa en la navegación */
+const navLinks = Array.from(document.querySelectorAll('.nav a'));
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('main section[id]').forEach((s) => io.observe(s));
+}
+
+/* =====================================================================
+   FONDO · código y nodos de red en Canvas
+   ===================================================================== */
+const cv = $('bg');
+const ctx = cv.getContext('2d');
+const SNIPS = [
+  'sudo systemctl status sshd', 'nmap -sV 10.0.0.0/24', 'chmod 600 ~/.ssh/id_ed25519', 'ufw default deny incoming',
+  'journalctl -u nginx --since today', 'ss -tulpn | grep LISTEN', "awk -F: '$3==0' /etc/passwd",
+  'find / -perm -4000 -type f 2>/dev/null', '*/5 * * * * /opt/audit.sh', 'ip route show',
+  'python3 sentinel_audit.py --json', 'grep -i "failed password" /var/log/auth.log', 'iptables -L -n -v',
+  'Get-Service | Where Status -eq Running', 'rsync -az /srv/ backup:/srv/', 'openssl x509 -in cert.pem -noout -dates',
+  'PermitRootLogin no', 'fail2ban-client status sshd', 'tail -f /var/log/syslog', 'getent group sudo'
+];
+let W = 0, H = 0, DPR = 1, nodes = [], snips = [], bgRaf = 0, bgLast = 0, lastW = -1;
+const mouse = { x: -9999, y: -9999 };
+const rnd = (a, b) => a + Math.random() * (b - a);
+function newSnip(s, y) {
+  s.text = SNIPS[(Math.random() * SNIPS.length) | 0];
+  s.x = rnd(-40, W - 80);
+  s.y = y;
+  s.v = rnd(6, 16);
+  s.a = rnd(0.05, 0.11);
+  return s;
+}
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (W !== lastW) {
+    lastW = W;
+    const n = Math.round(clamp((W * H) / 17000, 22, 86));
+    nodes = Array.from({ length: n }, () => ({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-0.18, 0.18), vy: rnd(-0.18, 0.18), hub: Math.random() < 0.12 }));
+    const m = Math.round(clamp(W / 120, 5, 15));
+    snips = Array.from({ length: m }, () => newSnip({}, rnd(0, H)));
+  } else {
+    nodes.forEach((p) => { p.x = clamp(p.x, 0, W); p.y = clamp(p.y, 0, H); });
+  }
+  if (reduced) drawBg(0);
+}
+function drawBg(dt) {
+  ctx.clearRect(0, 0, W, H);
+  const k = dt * 60;
+  ctx.font = '12px "JetBrains Mono", Consolas, monospace';
+  ctx.textBaseline = 'top';
+  for (const s of snips) {
+    s.y -= s.v * dt;
+    if (s.y < -24) newSnip(s, H + rnd(10, 120));
+    const near = Math.hypot(mouse.x - (s.x + 80), mouse.y - s.y) < 140;
+    ctx.fillStyle = near ? 'rgba(255,30,66,' + (s.a * 3).toFixed(3) + ')' : 'rgba(230,237,243,' + s.a.toFixed(3) + ')';
+    ctx.fillText('$ ' + s.text, s.x, s.y);
+  }
+  const R = 170, L = 132;
+  for (const p of nodes) {
+    p.x += p.vx * k; p.y += p.vy * k;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+    const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx, dy);
+    p.near = d < R ? 1 - d / R : 0;
+    if (p.near && k) { p.x += dx * 0.006 * p.near * k; p.y += dy * 0.006 * p.near * k; }
+  }
+  ctx.lineWidth = 1;
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes[i];
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      if (Math.abs(dx) > L || Math.abs(dy) > L) continue;
+      const d = Math.hypot(dx, dy);
+      if (d > L) continue;
+      const f = 1 - d / L;
+      const hot = Math.max(a.near, b.near);
+      ctx.strokeStyle = hot > 0
+        ? 'rgba(255,30,66,' + (f * (0.18 + 0.5 * hot)).toFixed(3) + ')'
+        : 'rgba(139,148,158,' + (f * 0.16).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+  }
+  for (const p of nodes) {
+    if (p.near > 0) {
+      ctx.strokeStyle = 'rgba(255,30,66,' + (p.near * 0.55).toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+    }
+    const s = p.hub ? 3.4 : 2.2;
+    ctx.fillStyle = p.near > 0.15 ? '#FF1E42' : p.hub ? 'rgba(217,4,41,.75)' : 'rgba(139,148,158,.55)';
+    ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+    if (p.hub) { ctx.strokeStyle = 'rgba(255,30,66,.35)'; ctx.strokeRect(p.x - 5, p.y - 5, 10, 10); }
+  }
+}
+function bgLoop(now) {
+  bgRaf = 0;
+  if (reduced || document.hidden) return;
+  const dt = bgLast ? Math.min(0.05, (now - bgLast) / 1000) : 0;
+  bgLast = now;
+  drawBg(dt);
+  bgRaf = requestAnimationFrame(bgLoop);
+}
+function startBg() { if (!reduced && !bgRaf) { bgLast = 0; bgRaf = requestAnimationFrame(bgLoop); } if (reduced) drawBg(0); }
+window.addEventListener('resize', resize);
+window.addEventListener('pointermove', (e) => { if (!reduced) { mouse.x = e.clientX; mouse.y = e.clientY; } }, { passive: true });
+document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+window.addEventListener('blur', () => { mouse.x = mouse.y = -9999; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) startBg(); });
+const onMotionPref = (e) => { reduced = e.matches; if (reduced) { mouse.x = mouse.y = -9999; drawBg(0); } else startBg(); };
+if (mq.addEventListener) mq.addEventListener('change', onMotionPref); else if (mq.addListener) mq.addListener(onMotionPref);
+
+/* =====================================================================
+   UTILIDADES COMPARTIDAS · textos bilingües, avisos y portapapeles
+   ===================================================================== */
+/* Crea un elemento cuyo texto cambia con el modo (data-exp / data-tec). */
+function bi(tag, exp, tec, cls) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  el.setAttribute('data-exp', exp);
+  el.setAttribute('data-tec', tec == null ? exp : tec);
+  el.textContent = mode === 'tec' ? el.getAttribute('data-tec') : exp;
+  return el;
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function toast(text) {
+  toastEl.textContent = '';
+  const b = document.createElement('b'); b.textContent = '› ';
+  toastEl.append(b, document.createTextNode(text));
+  toastEl.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+function copyText(text, target, okMsg) {
+  const fallback = () => {
+    try { const r = document.createRange(); r.selectNodeContents(target); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) { /* nada */ }
+    toast('Texto seleccionado: pulsa Ctrl+C (o mantén pulsado) para copiarlo');
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+}
+
+/* =====================================================================
+   MAPA ASIR · módulos técnicos de 1.º y 2.º
+   ===================================================================== */
+const MODS = {
+  ISO: { y: 1, name: 'Implantación de Sistemas Operativos', easy: 'Instalar sistemas operativos',
+    exp: 'Instalar y configurar sistemas operativos como Windows y Linux: el programa base que hace funcionar cualquier ordenador. También se aprende a crear usuarios y a decidir quién puede usar cada cosa.',
+    tec: 'Instalación y configuración de Windows y GNU/Linux, particionado y sistemas de ficheros, gestión de usuarios, grupos y permisos, procesos y servicios, y virtualización.',
+    tools: ['VirtualBox', 'Ubuntu', 'Windows', 'Bash', 'PowerShell'], rel: ['ASO', 'FH'] },
+  PAR: { y: 1, name: 'Planificación y Administración de Redes', easy: 'Diseñar redes',
+    exp: 'Entender cómo viajan los datos de un ordenador a otro y cómo se organiza la red de una empresa, desde los cables hasta los routers.',
+    tec: 'Modelos OSI y TCP/IP, direccionamiento IPv4/IPv6 y subnetting, VLAN, enrutamiento estático y dinámico, y configuración de switches y routers.',
+    tools: ['Packet Tracer', 'Wireshark', 'Cisco IOS'], rel: ['SRI', 'SAD'] },
+  LMSGI: { y: 1, name: 'Lenguajes de Marcas y Sistemas de Gestión de Información', easy: 'Lenguajes de la web',
+    exp: 'Aprender los lenguajes con los que se construyen las páginas web y se intercambian datos entre programas, como los que usa esta misma web.',
+    tec: 'HTML y CSS, XML con DTD y XSD, XPath y XSLT, JSON y sistemas de gestión de información.',
+    tools: ['HTML', 'CSS', 'XML', 'JSON'], rel: ['IAW'], proj: ['este portfolio', '#inicio'] },
+  GBD: { y: 1, name: 'Gestión de Bases de Datos', easy: 'Bases de datos',
+    exp: 'Organizar la información en bases de datos para guardarla ordenada y encontrarla rápido.',
+    tec: 'Modelo entidad-relación, modelo relacional y normalización, SQL (DDL y DML), consultas, vistas y transacciones.',
+    tools: ['MySQL', 'MariaDB', 'SQL'], rel: ['ASGBD'] },
+  FH: { y: 1, name: 'Fundamentos de Hardware', easy: 'Piezas del ordenador',
+    exp: 'Conocer las piezas de un ordenador y de un servidor, montarlas y elegir el equipo adecuado para cada uso.',
+    tec: 'Arquitectura de equipos y servidores, componentes, montaje y diagnóstico, almacenamiento y RAID, SAI y dimensionado de un CPD.',
+    tools: ['RAID', 'SAI', 'Diagnóstico'], rel: ['ISO', 'SAD'] },
+  ASO: { y: 2, name: 'Administración de Sistemas Operativos', easy: 'Gestionar muchos equipos',
+    exp: 'Gestionar muchos ordenadores a la vez: cuentas, permisos y tareas que se ejecutan solas en una empresa.',
+    tec: 'Servicios de directorio (Active Directory, LDAP), directivas de grupo, administración remota, scripting en PowerShell y Bash, monitorización y tareas programadas.',
+    tools: ['Active Directory', 'LDAP', 'PowerShell', 'Bash', 'cron'], rel: ['ISO', 'SAD', 'SRI'], proj: ['sentinel-audit', '#proyectos'] },
+  SRI: { y: 2, name: 'Servicios de Red e Internet', easy: 'Servicios de internet',
+    exp: 'Montar los servicios que usamos cada día sin verlos: dar dirección a los equipos, traducir nombres de webs, servir páginas y enviar correo.',
+    tec: 'DHCP, DNS (BIND), servidores web Apache y Nginx, FTP, correo electrónico y HTTPS con certificados TLS.',
+    tools: ['BIND', 'Apache', 'Nginx', 'OpenSSL'], rel: ['PAR', 'IAW', 'SAD'] },
+  IAW: { y: 2, name: 'Implantación de Aplicaciones Web', easy: 'Publicar aplicaciones web',
+    exp: 'Poner en marcha aplicaciones web en un servidor para que la gente pueda usarlas desde el navegador.',
+    tec: 'Despliegue de aplicaciones web y CMS, pila LAMP, programación en el servidor con PHP e integración con bases de datos.',
+    tools: ['LAMP', 'PHP', 'CMS', 'GitHub Pages'], rel: ['LMSGI', 'SRI', 'ASGBD'], proj: ['este portfolio', '#inicio'] },
+  ASGBD: { y: 2, name: 'Administración de Sistemas Gestores de Bases de Datos', easy: 'Cuidar las bases de datos',
+    exp: 'Cuidar los programas que guardan los datos: que vayan rápido, tengan copias de seguridad y solo entre quien debe.',
+    tec: 'Instalación y configuración de SGBD, usuarios y privilegios, copias de seguridad y recuperación, optimización, replicación y alta disponibilidad.',
+    tools: ['MySQL', 'PostgreSQL', 'mysqldump'], rel: ['GBD', 'IAW'] },
+  SAD: { y: 2, name: 'Seguridad y Alta Disponibilidad', easy: 'Seguridad sin cortes',
+    exp: 'Proteger los sistemas frente a ataques y averías, y conseguir que sigan funcionando aunque algo falle.',
+    tec: 'Seguridad física y lógica, criptografía, cortafuegos, proxies, VPN, detección de intrusiones, auditoría, copias de seguridad, alta disponibilidad, balanceo y normativa (RGPD).',
+    tools: ['nftables', 'OpenVPN', 'Snort', 'fail2ban'], rel: ['FH', 'PAR', 'ASO'], proj: ['sentinel-audit', '#proyectos'] }
+};
+const LANES = [
+  { exp: 'Sistemas', tec: 'Sistemas', a: 'ISO', b: 'ASO' },
+  { exp: 'Redes', tec: 'Redes', a: 'PAR', b: 'SRI' },
+  { exp: 'Web', tec: 'Web', a: 'LMSGI', b: 'IAW' },
+  { exp: 'Datos', tec: 'Datos', a: 'GBD', b: 'ASGBD' },
+  { exp: 'Equipos y seguridad', tec: 'Hardware → seguridad', a: 'FH', b: 'SAD' }
+];
+const asirMap = $('asirMap'), asirDetail = $('asirDetail');
+const modBtns = {}, laneEls = [];
+let selMod = 'SAD';
+LANES.forEach((ln) => {
+  const lane = el('div', 'lane');
+  lane.appendChild(bi('span', ln.exp, ln.tec, 'lane-k'));
+  [ln.a, ln.b].forEach((code, idx) => {
+    const m = MODS[code];
+    const b = el('button', 'mod cut' + (m.y === 2 ? ' y2' : ''));
+    b.type = 'button';
+    b.dataset.mod = code;
+    const top = el('span', 'mod-top');
+    top.append(el('span', 'mod-c', code), el('span', 'mod-y', m.y + '.º'));
+    b.append(top, bi('span', m.easy, m.name, 'mod-n'));
+    b.addEventListener('click', () => renderMod(code));
+    modBtns[code] = b;
+    lane.appendChild(b);
+    if (idx === 0) { const l = el('span', 'lane-l'); l.setAttribute('aria-hidden', 'true'); lane.appendChild(l); }
+  });
+  lane._codes = [ln.a, ln.b];
+  laneEls.push(lane);
+  asirMap.appendChild(lane);
+});
+function renderMod(code) {
+  selMod = code;
+  const m = MODS[code];
+  Object.keys(modBtns).forEach((k) => {
+    const b = modBtns[k];
+    b.classList.toggle('on', k === code);
+    b.classList.toggle('rel', k !== code && m.rel.indexOf(k) > -1);
+    b.setAttribute('aria-pressed', k === code ? 'true' : 'false');
+  });
+  laneEls.forEach((l) => l.classList.toggle('hot', l._codes.indexOf(code) > -1));
+  asirDetail.textContent = '';
+  const main = el('div', 'ad-main');
+  main.append(
+    el('span', 'ad-k', code + ' · ' + m.y + '.º curso'),
+    el('h3', null, m.name),
+    bi('p', m.exp, m.tec)
+  );
+  const side = el('div', 'ad-side');
+  const tools = el('div');
+  tools.appendChild(bi('span', 'Con qué se practica', 'Herramientas', 'ad-lbl'));
+  const tg = el('div', 'tags');
+  m.tools.forEach((t) => tg.appendChild(el('span', 'tag', t)));
+  tools.appendChild(tg);
+  const rel = el('div');
+  rel.appendChild(bi('span', 'Se relaciona con', 'Módulos relacionados', 'ad-lbl'));
+  const rg = el('div', 'ad-rel');
+  m.rel.forEach((r) => {
+    const rb = el('button', null, r);
+    rb.type = 'button';
+    rb.setAttribute('aria-label', 'Ver ' + MODS[r].name);
+    rb.addEventListener('click', () => { renderMod(r); modBtns[r].focus({ preventScroll: true }); });
+    rg.appendChild(rb);
+  });
+  rel.appendChild(rg);
+  const pj = el('div');
+  pj.appendChild(bi('span', 'Dónde lo aplico', 'Aplicado en', 'ad-lbl'));
+  const pv = el('div', 'ad-proj');
+  if (m.proj) { const a = el('a', null, m.proj[0]); a.href = m.proj[1]; pv.appendChild(a); }
+  else pv.appendChild(bi('span', 'Base para los próximos proyectos', 'Sin proyecto publicado todavía'));
+  pj.appendChild(pv);
+  side.append(tools, rel, pj);
+  asirDetail.append(main, side);
+}
+renderMod(selMod);
+
+/* =====================================================================
+   SENTINEL-AUDIT · demo simulada con informe [DMM]
+   ===================================================================== */
+const FINDINGS = [
+  { id: 'USR-001', cat: 'usuarios', st: 'ok', tec: 'Sin cuentas con UID 0 aparte de root',
+    exp: 'Solo hay un administrador principal, como debe ser.' },
+  { id: 'PRM-001', cat: 'permisos', st: 'warn', tec: '/etc/shadow con permisos 0644 (recomendado 0640)',
+    exp: 'Cualquier usuario puede leer el archivo donde se guardan las contraseñas cifradas.',
+    fixTec: 'chmod 640 /etc/shadow && chown root:shadow /etc/shadow', fixExp: 'Dejar ese archivo solo para el sistema y los administradores.' },
+  { id: 'SSH-001', cat: 'ssh', st: 'ok', tec: 'PermitRootLogin no',
+    exp: 'Nadie puede entrar directamente como administrador desde fuera.' },
+  { id: 'SSH-002', cat: 'ssh', st: 'warn', tec: 'PasswordAuthentication yes',
+    exp: 'Se puede entrar a distancia con contraseña; es más seguro usar una llave digital.',
+    fixTec: 'PasswordAuthentication no + claves ed25519', fixExp: 'Entrar solo con llaves digitales en lugar de contraseñas.' },
+  { id: 'SRV-001', cat: 'servicios', st: 'crit', tec: 'mysqld escuchando en 0.0.0.0:3306',
+    exp: 'La base de datos está abierta a toda la red, cuando solo debería usarla el propio servidor.',
+    fixTec: 'bind-address = 127.0.0.1 · ufw deny 3306/tcp', fixExp: 'Cerrar esa puerta para que solo el propio servidor pueda usarla.' },
+  { id: 'SRV-002', cat: 'servicios', st: 'ok', tec: 'ufw activo · política por defecto deny',
+    exp: 'El cortafuegos está encendido y bloquea todo lo que no se ha permitido.' }
+];
+const PENALTY = { ok: 0, warn: 12, crit: 25 };
+const TAG = { ok: '[ OK ]', warn: '[WARN]', crit: '[CRIT]' };
+const SEV = { ok: 'OK', warn: 'AVISO', crit: 'CRÍTICO' };
+const HOST = 'lab-ubuntu';
+const VERSION = '0.1.0-demo';
+const count = { ok: 0, warn: 0, crit: 0 };
+FINDINGS.forEach((f) => count[f.st]++);
+const SCORE = 100 - FINDINGS.reduce((s, f) => s + PENALTY[f.st], 0);
+const RISK = SCORE >= 80 ? 'bajo' : SCORE >= 50 ? 'medio' : 'alto';
+
+function consoleScript() {
+  const L = [{ c: 'c-cmd', t: 'sudo ./sentinel-audit --full --format json,html', p: '$ ' },
+    { c: 'c-info', t: '[*] sentinel-audit ' + VERSION + ' · host ' + HOST + ' · ' + FINDINGS.length + ' comprobaciones' }];
+  let cat = '';
+  FINDINGS.forEach((f) => {
+    if (f.cat !== cat) { cat = f.cat; L.push({ c: 'c-info', t: '[*] Módulo ' + cat + ' …' }); }
+    L.push({ c: 'c-' + f.st, t: TAG[f.st] + ' ' + f.id + '  ' + f.tec });
+  });
+  L.push({ c: 'c-info', t: '[*] Resumen: ' + count.ok + ' OK · ' + count.warn + ' avisos · ' + count.crit + ' crítico' });
+  L.push({ c: 'c-end', t: '[*] Puntuación ' + SCORE + '/100 · riesgo ' + RISK });
+  L.push({ c: 'c-end', t: '[*] Informes: ./report.html  ./report.json  firmados [DMM]' });
+  return L;
+}
+const consoleEl = $('console'), runBtn = $('runAudit'), repHtml = $('repHtml'), jsonOut = $('jsonOut');
+let runTimers = [], lastJson = '';
+function addLine(line) {
+  const row = el('span', line.c);
+  if (line.p) { row.appendChild(el('span', 'p', line.p)); row.appendChild(document.createTextNode(line.t)); }
+  else row.textContent = line.t;
+  consoleEl.appendChild(row);
+  consoleEl.appendChild(document.createTextNode('\n'));
+}
+function addCursor() { const c = el('span', 'c-cur'); c.setAttribute('aria-hidden', 'true'); consoleEl.append(el('span', 'p', '$ '), c); }
+
+function buildReport(date) {
+  repHtml.textContent = '';
+  const r = el('div', 'report');
+  const h = el('div', 'rep-h');
+  const hl = el('div');
+  hl.append(bi('span', 'INFORME DE SEGURIDAD', 'INFORME DE AUDITORÍA', 'rep-k'), el('h4', null, HOST),
+    el('span', 'rep-meta', date.toLocaleString('es-ES') + ' · sentinel-audit ' + VERSION));
+  const st = el('div', 'stamp', '[DMM]'); st.appendChild(el('small', null, 'AUDITADO'));
+  st.setAttribute('aria-label', 'Sello DMM: auditado');
+  h.append(hl, st);
+  const sum = el('div', 'rep-sum');
+  const sc = el('div');
+  const scn = el('div', 'score', String(SCORE)); scn.appendChild(el('small', null, ' /100'));
+  sc.append(scn, bi('span', 'Riesgo ' + RISK + ': hay cosas que arreglar', 'Riesgo ' + RISK, 'risk'));
+  const right = el('div');
+  const cn = el('div', 'counts');
+  cn.append(el('span', 'cnt ok', count.ok + ' OK'), el('span', 'cnt warn', count.warn + ' AVISOS'), el('span', 'cnt crit', count.crit + ' CRÍTICO'));
+  const bar = el('div', 'sevbar'); bar.setAttribute('aria-hidden', 'true');
+  ['ok', 'warn', 'crit'].forEach((k) => { const i = el('i', k); i.style.width = (count[k] / FINDINGS.length) * 100 + '%'; bar.appendChild(i); });
+  right.append(cn, bar);
+  sum.append(sc, right);
+  const ul = el('ul', 'findings');
+  FINDINGS.forEach((f) => {
+    const li = el('li', 'fd');
+    li.appendChild(el('span', 'sev ' + f.st, SEV[f.st]));
+    const body = el('div');
+    const t = el('div', 'fd-t');
+    t.append(el('span', 'fd-id', f.id), bi('span', f.exp, f.tec));
+    body.appendChild(t);
+    if (f.fixTec) {
+      const fx = el('span', 'fd-fix');
+      fx.append(bi('b', 'Qué hacer: ', 'Remediación: '), bi('span', f.fixExp, f.fixTec));
+      body.appendChild(fx);
+    }
+    li.appendChild(body);
+    ul.appendChild(li);
+  });
+  const foot = el('div', 'rep-foot');
+  foot.append(bi('span', 'Simulación con datos de ejemplo', 'Simulación · datos de ejemplo'), el('span', null, 'Firmado: [DMM] dmmartin'));
+  r.append(h, sum, ul, foot);
+  repHtml.appendChild(r);
+
+  const data = {
+    tool: 'sentinel-audit', version: VERSION, mode: 'simulation', host: HOST,
+    generated: date.toISOString(), score: SCORE, risk: RISK,
+    summary: { ok: count.ok, warn: count.warn, crit: count.crit },
+    findings: FINDINGS.map((f) => ({ id: f.id, category: f.cat, status: f.st, detail: f.tec, remediation: f.fixTec || null })),
+    signature: '[DMM]'
+  };
+  lastJson = JSON.stringify(data, null, 2);
+  jsonOut.textContent = '';
+  lastJson.split('\n').forEach((line, i) => {
+    if (i) jsonOut.appendChild(document.createTextNode('\n'));
+    const m = line.match(/^(\s*)"([^"]+)":\s(.*)$/);
+    if (!m) { jsonOut.appendChild(document.createTextNode(line)); return; }
+    jsonOut.appendChild(document.createTextNode(m[1]));
+    jsonOut.appendChild(el('span', 'k', '"' + m[2] + '"'));
+    jsonOut.appendChild(document.createTextNode(': '));
+    const v = m[3];
+    const isStr = v.charAt(0) === '"';
+    const isNum = /^-?\d/.test(v);
+    jsonOut.appendChild(isStr || isNum ? el('span', isStr ? 's' : 'n', v) : document.createTextNode(v));
+  });
+}
+function runAudit(animated) {
+  runTimers.forEach(clearTimeout); runTimers = [];
+  consoleEl.textContent = '';
+  const lines = consoleScript();
+  const finish = () => { addCursor(); buildReport(new Date()); runBtn.disabled = false; if (animated) toast('Auditoría simulada terminada · informe [DMM] generado'); };
+  if (!animated || reduced) { lines.forEach(addLine); finish(); return; }
+  runBtn.disabled = true;
+  let delay = 0;
+  lines.forEach((ln, i) => {
+    delay += i === 0 ? 0 : i === 1 ? 500 : 190 + Math.random() * 220;
+    runTimers.push(setTimeout(() => { addLine(ln); consoleEl.scrollTop = consoleEl.scrollHeight; }, delay));
+  });
+  runTimers.push(setTimeout(finish, delay + 350));
+}
+runBtn.addEventListener('click', () => runAudit(true));
+runAudit(false);
+
+/* Pestañas del informe */
+const tabs = [$('tabHtml'), $('tabJson')], panels = [repHtml, $('repJson')];
+function selTab(i, focus) {
+  tabs.forEach((t, k) => {
+    const on = k === i;
+    t.classList.toggle('on', on);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+    t.tabIndex = on ? 0 : -1;
+    panels[k].hidden = !on;
+  });
+  if (focus) tabs[i].focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => selTab(i));
+  t.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); selTab(i === 0 ? 1 : 0, true); }
+  });
+});
+$('copyJson').addEventListener('click', () => copyText(lastJson, jsonOut, 'report.json copiado al portapapeles'));
+
+/* =====================================================================
+   CONTACTO
+   ===================================================================== */
+(function setupContact() {
+  const mailVal = $('mailVal'), copyMail = $('copyMail'), mailLink = $('mailLink');
+  const liVal = $('liVal'), liLink = $('liLink');
+  if (CONTACT.email) {
+    mailVal.textContent = CONTACT.email;
+    mailLink.href = 'mailto:' + CONTACT.email;
+    mailLink.hidden = false;
+    copyMail.addEventListener('click', () => copyText(CONTACT.email, mailVal, 'Correo copiado: ' + CONTACT.email));
+  } else {
+    mailVal.classList.add('pending');
+    copyMail.disabled = true;
+    copyMail.title = 'Se activará cuando se añada el correo';
+  }
+  if (CONTACT.linkedin) {
+    liVal.textContent = CONTACT.linkedin.replace(/^https?:\/\/(www\.)?/, '');
+    liLink.href = CONTACT.linkedin;
+    liLink.hidden = false;
+  } else liVal.classList.add('pending');
+  $('copyGh').addEventListener('click', () => copyText('https://github.com/dmmartin-asr', $('ghVal'), 'Enlace de GitHub copiado'));
+})();
+
+/* Pausar el vídeo si sale de la pantalla */
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver((en) => { if (!en[0].isIntersecting && playing) setPlaying(false); }, { threshold: 0.2 }).observe($('player'));
+}
+
+/* ---------- arranque ---------- */
+resize();
+startBg();
+applyMode(mode, false);
+updateUI();
+render();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { render(); if (reduced) drawBg(0); });
+})();
+</script>
+</body>
+</html>
