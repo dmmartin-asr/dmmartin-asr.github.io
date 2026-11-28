@@ -6,6 +6,8 @@ Portfolio de **dmmartin** ([DMM]), estudiante de 2.º de ASIR: sistemas, redes, 
 
 ## Qué incluye
 
+- Pantalla de carga tipo arranque de sistema, cursor personalizado y navegación con «islas» animadas tipo notch.
+- Sección «Sobre mí» con foto de perfil y roadmap de próximos proyectos.
 - Interruptor **Modo Explicativo (Para todos)** / **Modo Técnico (IT / Empresas)** que cambia todos los textos.
 - Vídeo introductorio animado en SVG (3 escenas, subtítulos según el modo).
 - Mapa interactivo de los módulos técnicos de ASIR.
@@ -14,7 +16,7 @@ Portfolio de **dmmartin** ([DMM]), estudiante de 2.º de ASIR: sistemas, redes, 
 
 ## Tecnología
 
-HTML5, CSS3 y JavaScript puro en un único `index.html`. Sin frameworks, sin compilación, sin cookies ni analítica. Alojado gratis en GitHub Pages.
+HTML5, CSS3 y JavaScript en un único `index.html`, con [GSAP](https://gsap.com) para las animaciones. Sin compilación, sin cookies ni analítica. Alojado gratis en GitHub Pages.
 
 ## Editar
 
